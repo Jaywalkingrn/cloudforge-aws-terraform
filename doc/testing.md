@@ -1,7 +1,7 @@
 # CloudForge — Verification Evidence
 
-**Status:** M0 evidence only. No implementation or deployment results exist.  
-**Record date:** November 25, 2026, America/Toronto.
+**Status:** Historical M0 evidence and local M1-A verification; M1-A owner-accepted December 1, 2026. No deployment results exist.
+**M0 record date:** November 25, 2026, America/Toronto. Later session evidence is timestamped separately below.
 
 ### Evidence attribution
 
@@ -90,10 +90,96 @@ See `decisions.md`:
 
 No blanket “security review passed” claim is made.
 
-### Results not yet available
+### Historical M0 closeout (before M1-A)
 
 No application tests, Terraform validation/mock tests, package reproducibility checks, infrastructure scans, CI runs, AWS calls, deployment, or cleanup verification have occurred.
 
 Future entries must record actual date, environment, tool versions, command, native exit, test count where applicable, outcome, sanitized evidence, and limitations. Failed checks remain recorded with their resolution.
 
 M1–M4 remain unapproved. This record contains M0 evidence only.
+
+The paragraph above records the M0 state at the time; it is superseded for M1-A only by the owner's later authorization and the evidence below. M1-B and M2–M4 remain unapproved.
+
+### Interactive and scheduled runtime audits
+
+- Interactive setup in this conversation verified the correct local checkout, clean branch `codex/m1-offline-foundation`, `workspace-write`, `on-request`, approval reviewer `user`, and restricted network. The active session record was the authority; the global config's `read-only` sandbox default was not the effective conversation setting. No write or network probes were used.
+- The five-minute scheduled verification supplied trigger time `2026-11-26T04:36:44.265Z`; its active turn record was `2026-11-26T04:36:44.412Z`. It continued this same conversation in the existing checkout, confirmed the same policy and clean branch, and made no project changes or AWS calls. This establishes a successful scheduled runtime check, not a guarantee of future runs or exact scheduling latency. The owner subsequently confirmed success and restored the permanent weekend schedule.
+- The current development trigger supplied `2026-11-28T20:12:32.788Z`, with turn context `2026-11-28T20:12:33.230Z`. The nominal schedule remains 10 AM America/Toronto; the supplied trigger is later than that time. No claim that this session started at 10 AM is made.
+- Current preflight confirmed the existing checkout, clean branch `codex/m1-offline-foundation`, active `workspace-write`, `on-request`, reviewer `user`, and `network_access: false` with restricted networking. Protected `.git`, `.agents`, `.codex`, and `.aws` paths remain read-only. No permissions were altered or probed with writes/network requests.
+- The owner accepted M0 and explicitly authorized M1-A for scheduled sessions. The authorization was recorded in `implementation-plan.md` before application code was created. This overrides older blanket M1-unapproved wording only for the named subset.
+
+### M1-A — Application Foundation verification
+
+This session added the local handler and standard-library tests. The initial repository had no application or test files and no previous implementation awaiting review.
+
+Tool discovery/version commands and results:
+
+| Check | Actual observation | Exit |
+| --- | --- | --- |
+| PowerShell preflight (`$PSVersionTable.PSVersion`, process path) | Bundled 7.6.9; affected by the already documented XML advisory | 0 |
+| `Get-Command pwsh,git -All` and explicit `Get-Item` discovery | Found system/bundled Git, bundled PowerShell, zero-length WindowsApps alias, and Python executable; standard Program Files PowerShell path absent | 1 for the combined discovery command because a requested path was absent |
+| Explicit Python `-I -B -c "import sys; print(sys.executable); print(sys.version)"` | Python 3.14.10 at the previously documented Python314 path | 0 |
+| Explicit system Git `--version` | 2.56.1.windows.1 | 0 |
+
+Subsequent Python and Git verification used `C:\Windows\System32\cmd.exe` explicitly. Python executable: `%USERPROFILE%\AppData\Local\Programs\Python\Python314\python.exe`. Git executable: `C:\Program Files\Git\cmd\git.exe`. The user-profile prefix is redacted consistently with earlier evidence. Version execution establishes availability; it does not independently repeat installer integrity checks.
+
+Actual unit-test command, from the repository root (using that verified absolute Python path):
+
+```text
+"%USERPROFILE%\AppData\Local\Programs\Python\Python314\python.exe" -B -m unittest discover -s tests -p "test_*.py" -v
+```
+
+Result: **19 test methods, exit 0, OK**. The runner reported `Ran 19 tests in 0.004s`; parameterized subtests are not counted as additional methods. No test failures occurred. Bytecode generation was disabled.
+
+Coverage includes health/404 JSON response contracts, wrong methods, exact paths, unsupported/missing versions, malformed/missing fields, query independence, request-ID validation and spoofing, one JSON line per invocation, allowlisted log fields, sensitive-content exclusion on success/rejection, input immutability, and response isolation across invocations.
+
+Security evidence and limited offline-use disposition are in D13 of `decisions.md`. Online source retrieval used the web tool, not shell networking or changed sandbox settings. No application dependencies were installed and no AWS API, cloud credentials, Terraform, scanner, or CI job was used.
+
+Hygiene verification commands used the explicit system Git and Python paths above:
+
+```text
+"C:\Program Files\Git\cmd\git.exe" --no-optional-locks diff --check
+```
+
+The first diff check exited 0 but warned that `.gitignore` CRLF would be replaced by LF. A separate byte-level Python check of the nine changed/new text files found no trailing whitespace, but found CRLF in `.gitignore` and exited 1. That file was normalized to LF. The check compares every line with its right-stripped form and searches raw bytes for CRLF, including untracked files that Git's diff check omits. No implementation tests were rerun for documentation/line-ending-only changes.
+
+The byte-level check was executed through the verified Python executable with `-I -B -c` and these statements (line breaks shown for readability):
+
+```python
+from pathlib import Path
+files = [Path(p) for p in (
+    '.gitattributes', '.gitignore', 'README.md', 'app/handler.py',
+    'tests/test_handler.py', 'doc/spec.md', 'doc/implementation-plan.md',
+    'doc/decisions.md', 'doc/testing.md',
+)]
+bad = [str(p) + ':' + str(i) for p in files
+       for i, line in enumerate(p.read_bytes().splitlines(), 1)
+       if line.rstrip() != line]
+crlf = [str(p) for p in files if b'\r\n' in p.read_bytes()]
+print('Trailing-whitespace findings:', bad)
+print('CRLF files:', crlf)
+raise SystemExit(bool(bad or crlf))
+```
+
+After normalization, both the byte-level check and `git --no-optional-locks diff --check` exited **0**; there were no whitespace/CRLF findings or Git warnings. The actual handler and tracked diffs were reviewed. Final status showed six modified tracked files and the three new files `.gitattributes`, `app/handler.py`, and `tests/test_handler.py`, all unstaged. No commit or publishing operation was performed.
+
+Limitations: Windows-only local verification. No AWS routing, Lambda packaging/runtime, cloud log ingestion, Linux execution, CI, infrastructure validation, deployment, or cleanup verification is claimed. Tests exercise local JSON events, not a live service. Future sessions must stop while these changes await owner review.
+
+### M1-A acceptance review and owner acceptance — December 1, 2026
+
+The consolidated read-only review inspected all nine changed/new M1-A files against the recorded application scope. It found no blocking implementation defect or unauthorized infrastructure change. Responses, rejection handling, routing strictness, allowlisted structured logs, sensitive-input exclusion, input immutability, and invocation isolation match the local contract. No Terraform, provider, CI, packaging, state, or deployment files were introduced.
+
+Because the historical test record did not bind its result to source hashes, the acceptance review reran the documented unittest command once using the verified Python 3.14.10 executable with `-B`. Actual result: **19 test methods, 0.003 seconds, OK, exit 0**. Subtests are not counted as additional methods. The Git whitespace check and a separate whitespace/LF check covering all nine files each exited **0**, with no findings. All 13 sampled source, documentation, governance, configuration, and rule hashes were unchanged by the review; nothing was staged.
+
+Accepted source SHA-256 hashes:
+
+| File | SHA-256 |
+| --- | --- |
+| `app/handler.py` | `E0DFC274F3D3BD99A780EBAF9672941EE6624CCAE7B737CEBB0A799D5BF45CDA` |
+| `tests/test_handler.py` | `3C5B65A48BB571CB2F802DAEC5108D4966A6556C0FEC1A62BBB45B7BE6C8D035` |
+
+VibeDoctor returned `no_projects`; its additional static check was unavailable and no project was added. The review did not independently refresh historical security dispositions. These limitations do not turn the local application result into AWS or production verification.
+
+The owner subsequently accepted M1-A and authorized one local commit of the nine reviewed files plus the documentation-only authorization-status correction in `ARCHITECTURE.md`, with acceptance/evidence updates in README and detailed documentation. Before those documentation updates, the handler and tests matched the accepted hashes above. They were left unchanged, so the 19 tests were not rerun for this documentation-only closeout. M1-B and later milestones remain unapproved.
+
+Nonblocking owner follow-up: `AGENTS.md` still labels the existing implementation-plan and testing documents as not yet created. It remains unchanged. All AWS, packaging/runtime, cloud logging, Linux, CI, infrastructure, and security-review limitations above remain in force.

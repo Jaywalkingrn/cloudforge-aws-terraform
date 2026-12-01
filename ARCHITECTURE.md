@@ -1,6 +1,6 @@
 # CloudForge — Architecture
 
-**Status:** Draft for owner review. No implementation or cloud deployment is authorized.
+**Status:** Proposed architecture; local M1-A application foundation is owner-accepted. M1-B and later implementation, including cloud deployment, require separate owner approval.
 
 ## Purpose
 CloudForge demonstrates secure, reproducible AWS infrastructure through Terraform, minimal application code, automated validation, and documented operational controls. Its engineering focus is **infrastructure and DevOps**, not an elaborate web application.
