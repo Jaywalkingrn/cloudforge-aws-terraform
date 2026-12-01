@@ -42,3 +42,17 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Python local artifacts (M1-A uses only the standard library)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.coverage
+htmlcov/
+
+# Local secrets and disposable verification output
+.env
+.env.*
+!.env.example
+.work/

@@ -1,6 +1,6 @@
 # CloudForge — Decisions and Security Dispositions
 
-**Status:** Owner-selected planning decisions; no implementation authorization.  
+**Status:** Owner-selected decisions; local M1-A owner-accepted December 1, 2026. M1-B and later milestones remain unapproved.
 **Recorded:** November 25, 2026.
 
 ### D01 — Minimal architecture
@@ -89,3 +89,29 @@ A green CI run is not deployment evidence.
 Develop primarily Saturday and Sunday, with sessions sized to actual work. Do not manufacture commits, activity, elapsed duration, or results. Do not leave resources running solely to fit the schedule.
 
 M4 requires real M3 deployment and cleanup evidence. Claims must distinguish a historical verified deployment from a currently running service.
+
+### D13 — M1-A tool review and limited execution disposition
+
+Review performed during the scheduled session triggered at `2026-11-28T20:12:32.788Z`.
+
+- [Python 3.14.10 release notes](https://www.python.org/downloads/release/python-31410/) describe the expedited CA-distrust fix and tar/cookie fixes. The [release index](https://www.python.org/downloads/) lists 3.14.10 as the latest released 3.14 patch returned during this review. The [current 3.14 changelog](https://docs.python.org/3.14/whatsnew/changelog.html) also lists unreleased security fixes; latest released does not mean free of known defects.
+- Reviewed next-release changes include XML/compression, archive/path handling, networking, FIPS hashing, and bytearray initialization. The [bytearray issue](https://github.com/python/cpython/issues/158928) requires hostile iterator behavior. M1-A uses repository-owned tests, JSON dictionaries, fixed regular expressions, and stdout; it performs no XML parsing, archive extraction, compression, network operations, FIPS hashing, or bytearray iterator initialization. This is a limited offline-use disposition, not approval for deployment or arbitrary input processing by those affected APIs. Reassess if usage changes.
+- The [PSF security page](https://www.python.org/dev/security/) directs readers to its advisory database and mailing list. The CPython repository's empty GitHub advisories page is not evidence of no vulnerabilities. The database directory returned an older partial listing and the mailing-list page did not expose current messages; a complete advisory-database audit was not established. Release/changelog evidence supports only the limited disposition above.
+- [Microsoft's PowerShell advisory](https://github.com/PowerShell/Announcements/blob/main/pwsh/2026/11/CVE-2026-122985.md) confirms 7.6.9 is affected by XML external-entity denial of service. Initial read-only preflight used that bundled shell; subsequent Python and Git verification explicitly used `C:\Windows\System32\cmd.exe`. No XML was parsed, and no bundled binary or global setting was changed. A patched owner PowerShell path remains unverified.
+- The [Git security announcement](https://github.blog/open-source/git/git-security-vulnerabilities-announced-7/) identifies 2.56.1 as patched for the listed November advisories. The independently executed system Git is 2.56.1.windows.1. Use its explicit path, not the older bundled copy, for verification.
+
+No tools were installed or upgraded. Prior installer integrity remains owner-provided evidence. Provider, Terraform, CI-action, Trivy, and Cosign reviews remain future gates outside M1-A. No blanket security clearance is asserted.
+
+### D14 — M1-A application design
+
+Use exact payload-v2 method/raw-path matching with deterministic JSON health and 404 responses. Missing or malformed JSON routing objects fail closed to 404 rather than raising an attribute error. Query data never changes the route.
+
+Use JSON stdout directly to avoid changing logging configuration for other code in a reused Lambda process. Correlate through a bounded ASCII Lambda-context ID, never a request header or event ID. Log only an allowlist of fields; tests check both successful and rejected requests for sensitive-content exclusion and line injection. Fresh response dictionaries prevent cross-invocation mutation.
+
+Use Python standard-library unittest with bytecode disabled. Tests require no external services, package downloads, AWS SDK, or cloud credentials. This work introduces no Terraform or CI configuration.
+
+### D15 — M1-A acceptance and local commit
+
+On December 1, 2026 the owner accepted the consolidated read-only review and authorized exactly one local commit of the nine reviewed M1-A files plus the status-only correction in `ARCHITECTURE.md`, with acceptance and evidence updates to README and detailed documentation. The accepted handler and tests remain unchanged; their SHA-256 hashes and the latest 19-test result are recorded in `testing.md`.
+
+The architecture correction changes authorization wording only. It does not change system design or authorize M1-B, other milestones, AWS access, publishing, schedules, permissions, or installations. Keep owner-maintained `AGENTS.md` unchanged; its stale references to the existing implementation-plan and testing documents remain a nonblocking owner follow-up.

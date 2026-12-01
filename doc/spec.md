@@ -1,6 +1,6 @@
 # CloudForge — Initial Specification
 
-**Status:** DRAFT — not approved for implementation
+**Status:** Local M1-A application subset owner-accepted December 1, 2026; all remaining implementation requires separate approval.
 **Owner:** Jay (`jaywalkingrn`)
 **Project type:** Personal Cloud / DevOps portfolio project
 **Primary goals:** Infrastructure as Code, least-privilege cloud security, CI validation, reproducibility, safe operations, and demonstrable troubleshooting.
@@ -59,6 +59,19 @@ Evidence belongs in `doc/testing.md` with commands, date, outcome, and sanitized
 5. **M4 — Resume readiness:** refine README, architecture explanation, screenshots/CI evidence, runbook, limitations, and interview walkthrough. **Only claim verified capabilities.**
 
 Approval of this specification is not approval to execute any milestone. Each implementation milestone must be marked approved in `doc/implementation-plan.md` before Codex begins writing implementation code.
+
+The owner subsequently accepted M0 and explicitly authorized M1-A only. That subset is recorded in `implementation-plan.md`; the full M1 roadmap is not approved.
+
+The owner accepted the reviewed M1-A implementation on December 1, 2026 and authorized one local commit of the accepted work and acceptance documentation. This does not change the response/logging contract or authorize M1-B, AWS integration, or deployment.
+
+### M1-A response and logging contract
+
+- Require `version: "2.0"`, `requestContext.http.method: "GET"`, and exact `rawPath: "/health"` for health. Query fields do not affect routing. No path decoding, case folding, or slash normalization is performed.
+- Return `statusCode: 200`, JSON content type, body `{"status":"ok"}`, and `isBase64Encoded: false` for health. Return 404 and `{"error":"not_found"}` for other routes, unsupported payload versions, or missing/malformed routing objects.
+- Emit one JSON line to stdout per invocation with exactly `request_id`, `outcome` (`health` or `not_found`), and numeric `status`. Lambda's runtime can capture stdout; cloud ingestion has not been tested.
+- Use `context.aws_request_id` for correlation, not an event-controlled field. Accept only 1–128 ASCII letters, digits, underscores, or hyphens; otherwise emit JSON null. Never serialize arbitrary context objects.
+- Exclude event contents, headers, bodies, cookies, query fields, arbitrary paths, and source IP from application logs. Do not mutate event input or configure the process root logger.
+- Standard-library unit tests establish only local contracts. AWS routing, packaging, log collection, deployment, and production behavior remain unverified.
 
 ## 7. Explicitly out of scope (initial version)
 - Persistent databases, user authentication, multi-account infrastructure, large-scale traffic generation, high-availability claims, and production SLAs.

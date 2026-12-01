@@ -1,15 +1,17 @@
 # CloudForge — Implementation Plan
 
-**Status:** Roadmap accepted in principle; implementation unapproved.  
-**Owner:** Jay (`jaywalkingrn`)  
-**Planning record updated:** November 25, 2026
+**Status:** M0 and M1-A accepted by the owner; M1-B and later milestones remain unapproved.
+**Owner:** Jay (`jaywalkingrn`)
+**Original planning record:** November 25, 2026
+**M1-A session trigger:** `2026-11-28T20:12:32.788Z`
 
 ### Approval and operating boundaries
 
 | Milestone | Status |
 |---|---|
-| M0 — Planning and toolchain prerequisites | Owner installation/integrity verification reported complete; runtime evidence recorded; remaining security review items documented |
-| M1 — Offline foundation | Unapproved |
+| M0 — Planning and toolchain prerequisites | Accepted as completed by the owner in this conversation; historical evidence and security limitations remain attributed below |
+| M1-A — Application Foundation | Owner-accepted December 1, 2026; 19 unit-test methods passed in the acceptance review, exit 0; one local commit authorized |
+| M1-B — Remaining offline foundation | Unapproved; includes Terraform, providers, verification scripts, security fixture, and CI |
 | M2 — Infrastructure integration | Unapproved |
 | M3 — Controlled AWS verification | Unapproved; separate cost and operational approvals required |
 | M4 — Portfolio readiness | Unapproved; verified M3 required for completion |
@@ -77,9 +79,25 @@ Retain these selections subject to availability, documented advisory/dependency 
 
 **Acceptance:** installed versions are usable through the selected paths; integrity evidence is attributed correctly; known security dispositions and remaining reviews are explicit.
 
-**Remaining work:** explicit M1 approval and effective write-permission review; dependency/advisory checks remain gates before dependency use. Default PATH alignment is not a prerequisite because absolute paths work.
+**Historical M0 remaining work:** M1 authorization and effective write-permission review were pending at M0 closeout. The later M1-A approval and active policy audit resolve those gates only for M1-A; other dependency/advisory checks remain gates before their use. Default PATH alignment is not a prerequisite because absolute paths work.
 
-### M1 — Offline foundation
+### M1-A — Application Foundation: approved scheduled scope
+
+The owner explicitly accepted M0 and authorized M1-A in this conversation. The scheduled development instructions carry that authorization; the older blanket M1-unapproved statements are superseded only for this subset. M1-B, M2, M3, and M4 remain unauthorized.
+
+Authorized files and work: `app/handler.py`, standard-library tests in `tests/`, relevant `.gitignore`/formatting hygiene, README and detailed documentation. Do not modify owner-maintained `AGENTS.md`, protected directories, or Codex configuration. No staging, commits, publishing, dependency installation, AWS access, or infrastructure work.
+
+**Acceptance and local commit authorization — December 1, 2026:** The owner accepted the reviewed M1-A implementation and subsequently authorized staging the nine reviewed files plus the documentation-only status correction in `ARCHITECTURE.md`, with acceptance/evidence updates to README and the detailed documentation, for exactly one local commit named `feat: implement and verify CloudForge application foundation`. This narrowly supersedes the implementation session's staging/commit prohibition; it does not authorize other protected-directory changes, publishing, M1-B, or later milestones. Preserve the accepted handler and tests, and leave `AGENTS.md` unchanged. See `testing.md` for the acceptance review evidence and source hashes.
+
+Session work package:
+
+1. Verify clean branch and active permissions; review required tool security evidence before implementation.
+2. Implement HTTP API v2 health/404 behavior and allowlisted structured logs, with comprehensive standard-library tests.
+3. Run tests through independently verified executable paths; inspect results, review changes, and document actual evidence. Leave all changes unstaged for owner review and stop.
+
+If tool evidence is unavailable or unsuitable, stop and report. If changes await owner review, do not extend them in later sessions. Acceptance requires the response/logging tests to pass and accurate evidence; application tests do not verify AWS integration or production readiness.
+
+### M1 — Offline foundation (full roadmap; only M1-A above is authorized)
 
 **Objective and scope:** create a minimal tested handler, Terraform skeleton, portable verification, and credential-free CI. Define no AWS resources.
 
