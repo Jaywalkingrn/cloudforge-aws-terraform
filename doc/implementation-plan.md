@@ -1,6 +1,6 @@
 # CloudForge — Implementation Plan
 
-**Status:** M0 and M1-A accepted by the owner; M1-B and later milestones remain unapproved.
+**Status:** M0 and M1-A accepted; bounded offline M1-B approved by PE-20261222-01. M2–M4 remain unapproved.
 **Owner:** Jay (`jaywalkingrn`)
 **Original planning record:** November 25, 2026
 **M1-A session trigger:** `2026-11-28T20:12:32.788Z`
@@ -11,7 +11,7 @@
 |---|---|
 | M0 — Planning and toolchain prerequisites | Accepted as completed by the owner in this conversation; historical evidence and security limitations remain attributed below |
 | M1-A — Application Foundation | Owner-accepted December 1, 2026; 19 unit-test methods passed in the acceptance review, exit 0; one local commit authorized |
-| M1-B — Remaining offline foundation | Unapproved; includes Terraform, providers, verification scripts, security fixture, and CI |
+| M1-B — Remaining offline foundation | Approved only within offline scope below; no CI activation, AWS operations, or later milestone |
 | M2 — Infrastructure integration | Unapproved |
 | M3 — Controlled AWS verification | Unapproved; separate cost and operational approvals required |
 | M4 — Portfolio readiness | Unapproved; verified M3 required for completion |
@@ -21,6 +21,80 @@ Architecture or roadmap acceptance does not authorize implementation. Each miles
 Preserve all sandbox, filesystem, command, Git publishing, credential, and AWS restrictions. No `rm`, destructive Git history operations, force pushes, unapproved deletion, installations, or permission changes. Pushes and merges require owner approval. Cloud provisioning, deployment, teardown, paid resources, and credential changes require explicit approval.
 
 Keep `AGENTS.md` owner-maintained. Keep `ARCHITECTURE.md` concise and stable; change it only for significant architectural changes. Detailed requirements, decisions, progress, runbooks, and verified evidence belong under `doc/`.
+
+### M1-B — Owner authorization and bounded offline increment
+
+Grant PE-20261222-01 authorizes the remaining offline M1 foundation, initially
+with a fixed operating window. The verified December 27 standing owner
+authorization supersedes that calendar window for routine work only; work
+remains Saturday/Sunday (America/Toronto), CAD $0 incremental expenditure,
+until revoked. Stop immediately on revocation or unverifiable authorization. This supersedes the prior M1-B prohibition and routine
+milestone-specific approval/publish restrictions only for that named scope.
+All other project boundaries remain unchanged. The repository may remain
+public; publish only sanitized evidence. M2–M4 remain unapproved.
+
+December 26 increment, on a feature branch from the verified main baseline
+`baca41a87cd87ebe635e2ef9478f712f1959324c`:
+
+- Preserve the accepted M1-A handler and tests byte-for-byte.
+- Add a resource-free Terraform root (`versions.tf`, `providers.tf`,
+  `variables.tf`, `main.tf`, `outputs.tf`) with the previously selected exact
+  Terraform/provider constraints, explicit validated inputs, and purely local
+  outputs. No AWS managed resources, data sources, modules, backend, archive
+  packaging, real cloud calls, plan, apply, destroy, or deployment.
+- Add a deliberately insecure, **static-scan-only** S3 fixture isolated under
+  `tests/fixtures/insecure-s3/`. Never initialize, plan, apply, or otherwise
+  execute the fixture. Check the source inventory and fixture contract with
+  a portable standard-library Python check and adversarial unit tests; this
+  narrow check is not an HCL parser, Terraform validation, or Trivy scan.
+- Record published release provenance and security dispositions. Do not
+  install or run unverified dependencies, use unsigned checksum metadata as
+  verified lock entries, or silently substitute versions. Generate a real
+  provider lock and run the Terraform/Trivy checks only when verified tools,
+  signatures, and isolation are available. Existing PowerShell orchestration,
+  cross-platform checks, and review-only CI definition remain future M1-B
+  increments. Do not create or change `.github/workflows`, activate CI,
+  dispatch workflows, or change repository settings.
+- Run available offline checks in a disposable isolated cloud workspace and
+  record exact source revisions, actual exit codes/counts and known limits.
+  No secrets, local host changes, credentials, infrastructure, paid services
+  or production gates. Retain reviewed local work if workflow/external-trigger
+  and cost safety cannot be verified before publishing. No force push,
+  protection bypass or destructive changes.
+
+The historical M1-A record and M2–M4 future plans below are not expanded by
+this approval. The full M1 roadmap's CI execution and dependency-tooling
+criteria remain pending unless actually observed under a separate safe
+execution condition; no activation is authorized by this grant.
+
+### December 27 — M1-B dependency evidence increment
+
+Continue the recovered, unpublished feature branch
+`codex/m1b-offline-skeleton-20261226` from the unchanged remote main
+`baca41a87cd87ebe635e2ef9478f712f1959324c`. Prior head
+`216bbdf6f75daedd5d2273b9757f67f641e0a3b9` and its patch were revalidated.
+The prior resource-free Terraform root, fixture and M1-A application remain
+unchanged.
+
+- Convert the six independently retrieved release-checksum observations into
+  a structured, explicitly unsigned metadata snapshot. Implement a portable
+  standard-library read-only artifact checker: verify exact components,
+  versions, platform, official checksum coordinates, strict manifest parsing,
+  and local archive SHA-256 equality against that snapshot. Reject unexpected,
+  missing, linked, malformed or oversized inputs; avoid printing private paths
+  or source contents. No archive extraction, download, signature claims,
+  tool launch, lock generation, dependency substitution or network access.
+- Tests use synthetic disposable inputs and the real metadata snapshot;
+  report real artifacts as unverified unless actually available. A checksum
+  match is not signature/authenticity/security clearance and never permits
+  execution. Upstream advisory and signer checks remain independent gates.
+- Update operation/evidence documentation and perform actual source/contract
+  tests and diff review. No CI definition is installed or activated, no
+  provisioning, no AWS calls, no credentials, no repo settings/visibility
+  changes or spending. Preserve prior scope and existing tool selections;
+  no M2–M4 work. If safe publication cannot be established, retain the tested
+  patch and sanitized recovery evidence privately, without public private
+  manager details.
 
 ### Technology baseline
 
@@ -97,7 +171,7 @@ Session work package:
 
 If tool evidence is unavailable or unsuitable, stop and report. If changes await owner review, do not extend them in later sessions. Acceptance requires the response/logging tests to pass and accurate evidence; application tests do not verify AWS integration or production readiness.
 
-### M1 — Offline foundation (full roadmap; only M1-A above is authorized)
+### M1 — Offline foundation (original roadmap; bounded M1-B scope above governs)
 
 **Objective and scope:** create a minimal tested handler, Terraform skeleton, portable verification, and credential-free CI. Define no AWS resources.
 

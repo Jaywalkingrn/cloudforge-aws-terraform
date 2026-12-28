@@ -1,6 +1,6 @@
 # CloudForge — Decisions and Security Dispositions
 
-**Status:** Owner-selected decisions; local M1-A owner-accepted December 1, 2026. M1-B and later milestones remain unapproved.
+**Status:** Owner-selected decisions; local M1-A owner-accepted December 1, 2026. Bounded offline M1-B approved by PE-20261222-01; later milestones remain unapproved.
 **Recorded:** November 25, 2026.
 
 ### D01 — Minimal architecture
@@ -115,3 +115,107 @@ Use Python standard-library unittest with bytecode disabled. Tests require no ex
 On December 1, 2026 the owner accepted the consolidated read-only review and authorized exactly one local commit of the nine reviewed M1-A files plus the status-only correction in `ARCHITECTURE.md`, with acceptance and evidence updates to README and detailed documentation. The accepted handler and tests remain unchanged; their SHA-256 hashes and the latest 19-test result are recorded in `testing.md`.
 
 The architecture correction changes authorization wording only. It does not change system design or authorize M1-B, other milestones, AWS access, publishing, schedules, permissions, or installations. Keep owner-maintained `AGENTS.md` unchanged; its stale references to the existing implementation-plan and testing documents remain a nonblocking owner follow-up.
+
+
+### D16 — M1-B source constraints and dependency review (December 26, 2026)
+
+The exact version requirements preserve the selected M0 baseline. They are
+**source constraints only**, not approval to install or execute the selected
+versions. The source-only checks run on an existing Linux CPython 3.12.16
+interpreter with standard-library modules and repository-owned inputs. The
+[upstream release](https://www.python.org/downloads/release/python-31216/)
+was published October 25, 2026 as a security fix release; the installed binary
+has not been independently checksum/signature-attested. No substitute runtime
+pin or application dependency was selected.
+
+Official HashiCorp release indexes list Linux and Windows amd64 distributions
+and checksum/signature files for [Terraform 1.17.2](https://releases.hashicorp.com/terraform/1.17.2/),
+[AWS 6.74.0](https://releases.hashicorp.com/terraform-provider-aws/6.74.0/),
+and [Archive 2.8.1](https://releases.hashicorp.com/terraform-provider-archive/2.8.1/).
+
+Published SHA-256 values, retrieved from the official checksum text files on
+December 26 (metadata only, **not independently signature-verified and no
+artifacts downloaded**):
+
+| Artifact | Linux amd64 ZIP | Windows amd64 ZIP |
+| --- | --- | --- |
+| [Terraform 1.17.2](https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_SHA256SUMS) | `e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b` | `2244b7a379ea8c4b224a2eab411b7288f41ef36316fca27ae4b51b1cf2a53024` |
+| [AWS 6.74.0](https://releases.hashicorp.com/terraform-provider-aws/6.74.0/terraform-provider-aws_6.74.0_SHA256SUMS) | `2ede1946c7da024987f949000b07c274f81b387f994ab694f788721f338dd345` | `97b47a55644fc2ca4f53d0e277f6d8d3a3bb7279734185740580aba7de28ff29` |
+| [Archive 2.8.1](https://releases.hashicorp.com/terraform-provider-archive/2.8.1/terraform-provider-archive_2.8.1_SHA256SUMS) | `50f0e72ba53bfe6e11b03b7fc899e1f72536354381d302a743a274ae2a3f45f4` | `c48f6695d12df0d0fa5231f7c1b8d518a4feae91a733fdd35a5804af3a303831` |
+
+Security disposition:
+
+- [HCSEC-2026-64](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-17-2026/78844)
+  describes the December 5 CI incident. The December 15 update reports
+  verification of HashiCorp-published releases and no evidence of signing-key
+  compromise; the December 17 update describes HCP Terraform investigation
+  findings. This is vendor evidence, not proof of the particular downloaded
+  artifact. This project does not use HCP Terraform.
+- [Terraform 1.17.3 release notes](https://github.com/hashicorp/terraform/releases/tag/v1.17.3)
+  report dependency updates and Go 1.26.11; [Go's release history](https://go.dev/doc/devel/release)
+  identifies security fixes in 1.26.11 (November 10) and 1.26.12 (December 8).
+  [Archive 2.8.1 release notes](https://github.com/hashicorp/terraform-provider-archive/releases/tag/v2.8.1)
+  identify Go 1.26.8. Later fixes merit a version-specific transitive security
+  review before provider/CLI execution. No evidence establishes complete CVE
+  coverage or the exact build dependency set of the selected binaries.
+  Keep the selected pins as source placeholders; do not upgrade automatically.
+  Evaluate a suitably patched and verified version for separate selection review
+  before execution rather than suppressing security findings.
+- [Trivy 0.76.2 release notes](https://github.com/aquasecurity/trivy/releases/tag/v0.76.2)
+  report security fixes. The [advisory list](https://github.com/aquasecurity/trivy/security/advisories)
+  includes the March 2026 supply-chain event. Verify official artifact checksum
+  and signature, applicable advisories, and check-bundle provenance/freshness
+  before running Trivy. No scanner binary or check bundle was available here.
+- Provider locks must be produced through the official registry and verified
+  signed checksums or an independently verified local mirror per
+  [Terraform's lock documentation](https://developer.hashicorp.com/terraform/cli/commands/providers/lock).
+  Do not hand-create a lock from the six metadata observations; these are ZIP
+  digests, not a generated Terraform dependency lock. No provider is loaded
+  or authenticated in this increment, and no lock file is claimed.
+
+### D17 — Narrow source contract and static fixture
+
+The root declares the selected providers but has no resource or data
+definitions and no backend, module, credentials or packaging code. Region
+validation checks syntax, not regional availability. The dev/test allowlist
+intentionally excludes production environments. The only values exported are
+purely local configuration strings.
+
+The portable Python check is intentionally exact and conservative for this
+M1-B source increment: it compares direct file inventory, fixed token sequences,
+version files and fixture isolation; blocks unexpected files, token changes,
+links and source beyond a size limit; and avoids echoing arbitrary source text.
+It neither parses full HCL grammar nor validates expression evaluation,
+provider schemas, security policy, or network isolation. New locks or source
+changes require updating the reviewed expected contract; this is not a general
+Terraform security checker. PowerShell orchestration remains pending.
+
+The S3 fixture sets all four public-access blocking controls false, isolated
+from `infra/`, with an unsatisfiable Terraform version constraint
+(`< 0.0.0`) as defense in depth against accidental Terraform execution.
+Expected Trivy finding: [AWS-0086 (HIGH)](https://avd.aquasec.com/misconfig/aws/s3/aws-0086/)
+or its corresponding AVD ID; actual detection has not been verified. Additional
+fixture findings are possible. Never run Terraform in that fixture; use
+static scanning only after scanner verification.
+
+### D18 — Machine-readable unsigned dependency evidence
+
+On December 27 the official Terraform 1.17.2, AWS 6.74.0 and Archive 2.8.1
+checksum texts linked in D16 were revisited; all six Linux/Windows amd64 ZIP
+values matched D16. The reviewed snapshot is now in
+[dependency-artifacts.json](dependency-artifacts.json). The dates and unsigned
+status are explicit; the checker enforces the exact schema, six coordinates,
+release origin and SHA-256 format. It does not independently establish the
+authenticity of the snapshot.
+
+HashiCorp's [binary verification guidance](https://www.hashicorp.com/id/trust/security)
+describes authenticating signed checksum metadata before trusting an archive
+digest. The optional local mode compares the reviewed snapshot, an original
+local checksum text and streamed archive bytes. The operation is strictly
+read-only and requires a dedicated, stable directory. It rejects ambiguous
+manifests and unexpected entries, but is not a filesystem sandbox.
+Actual signed manifests and released artifacts were not available;
+only synthetic data exercised the digest comparison. The D16 advisory and
+transitive security concerns remain open. No tool download, installation,
+execution, automatic version substitution or lock generation is authorized
+by this checker. See [operations](operations.md#offline-dependency-digest-evidence).

@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-12-27",
+  "status": "observed_unsigned_metadata_only",
+  "artifacts": [
+    {
+      "component": "terraform",
+      "version": "1.17.2",
+      "platform": "linux_amd64",
+      "filename": "terraform_1.17.2_linux_amd64.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_SHA256SUMS",
+      "sha256": "e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b"
+    },
+    {
+      "component": "terraform",
+      "version": "1.17.2",
+      "platform": "windows_amd64",
+      "filename": "terraform_1.17.2_windows_amd64.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform/1.17.2/terraform_1.17.2_SHA256SUMS",
+      "sha256": "2244b7a379ea8c4b224a2eab411b7288f41ef36316fca27ae4b51b1cf2a53024"
+    },
+    {
+      "component": "terraform-provider-aws",
+      "version": "6.74.0",
+      "platform": "linux_amd64",
+      "filename": "terraform-provider-aws_6.74.0_linux_amd64.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform-provider-aws/6.74.0/terraform-provider-aws_6.74.0_SHA256SUMS",
+      "sha256": "2ede1946c7da024987f949000b07c274f81b387f994ab694f788721f338dd345"
+    },
+    {
+      "component": "terraform-provider-aws",
+      "version": "6.74.0",
+      "platform": "windows_amd64",
+      "filename": "terraform-provider-aws_6.74.0_windows_amd64.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform-provider-aws/6.74.0/terraform-provider-aws_6.74.0_SHA256SUMS",
+      "sha256": "97b47a55644fc2ca4f53d0e277f6d8d3a3bb7279734185740580aba7de28ff29"
+    },
+    {
+      "component": "terraform-provider-archive",
+      "version": "2.8.1",
+      "platform": "linux_amd64",
+      "filename": "terraform-provider-archive_2.8.1_linux_amd64.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform-provider-archive/2.8.1/terraform-provider-archive_2.8.1_SHA256SUMS",
+      "sha256": "50f0e72ba53bfe6e11b03b7fc899e1f72536354381d302a743a274ae2a3f45f4"
+    },
+    {
+      "component": "terraform-provider-archive",
+      "version": "2.8.1",
+      "platform": "windows_amd64",
+      "filename": "terraform-provider-archive_2.8.1_windows_amd64.zip",
+      "checksums_url": "https://releases.hashicorp.com/terraform-provider-archive/2.8.1/terraform-provider-archive_2.8.1_SHA256SUMS",
+      "sha256": "c48f6695d12df0d0fa5231f7c1b8d518a4feae91a733fdd35a5804af3a303831"
+    }
+  ]
+}

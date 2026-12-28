@@ -56,3 +56,16 @@ htmlcov/
 .env.*
 !.env.example
 .work/
+
+# Terraform local plans, plan JSON, backend configuration, and packages
+*.tfplan
+*.tfplan.*
+*.plan
+plan.json
+*.plan.json
+backend.local.hcl
+*.zip
+.aws/
+*.pem
+*.key
+# The dependency lock is intentionally tracked when verified/generated.

@@ -1,6 +1,6 @@
 # CloudForge — Initial Specification
 
-**Status:** Local M1-A application subset owner-accepted December 1, 2026; all remaining implementation requires separate approval.
+**Status:** Local M1-A owner-accepted December 1, 2026; bounded offline M1-B approved by PE-20261222-01. M2 and later require separate approval.
 **Owner:** Jay (`jaywalkingrn`)
 **Project type:** Personal Cloud / DevOps portfolio project
 **Primary goals:** Infrastructure as Code, least-privilege cloud security, CI validation, reproducibility, safe operations, and demonstrable troubleshooting.
@@ -63,6 +63,15 @@ Approval of this specification is not approval to execute any milestone. Each im
 The owner subsequently accepted M0 and explicitly authorized M1-A only. That subset is recorded in `implementation-plan.md`; the full M1 roadmap is not approved.
 
 The owner accepted the reviewed M1-A implementation on December 1, 2026 and authorized one local commit of the accepted work and acceptance documentation. This does not change the response/logging contract or authorize M1-B, AWS integration, or deployment.
+
+The later bounded grant PE-20261222-01 approves only M1-B as recorded in the
+implementation plan. For this source-only increment, the root contains no
+managed resources, data sources, modules or backend; the only resource blocks
+are in the non-executable static fixture outside that root. Input constraints
+validate the project naming pattern, allow dev/test environments, and check
+region-name syntax without asserting region availability. No workflow is
+activated, provider loaded, or AWS operation authorized. Historical approval
+statements above refer to M1-A at the time of its acceptance.
 
 ### M1-A response and logging contract
 
