@@ -1,90 +1,76 @@
-# CloudForge — Initial Specification
+# SpawnReady — Product Specification
 
-**Status:** Local M1-A application subset owner-accepted December 1, 2026; all remaining implementation requires separate approval.
-**Owner:** Jay (`jaywalkingrn`)
-**Project type:** Personal Cloud / DevOps portfolio project
-**Primary goals:** Infrastructure as Code, least-privilege cloud security, CI validation, reproducibility, safe operations, and demonstrable troubleshooting.
+**Owner:** Jay (Jaywalkingrn)
+**Approved direction:** 2026-12-29.
+**Scope:** documentation redesign is authorized; implementation, cloud
+operations and later milestones are not authorized by this document.
 
-## 1. Problem statement
-Show that a developer can define, validate, secure, and operate a small AWS service using repeatable infrastructure and deployment workflows—not just create an API endpoint manually in the cloud console.
+## Product objective
 
-## 2. Initial demonstrator
-Provide a minimal HTTP API behind AWS API Gateway (HTTP API v2) backed by a Python Lambda function. The specific API behavior is deliberately simple:
+Create reproducible, shareable, temporary AWS infrastructure from versioned
+blueprints. Make the primary workflow infrastructure development and
+troubleshooting; educational labs are a secondary use case. The first version
+serves a single owner on a small, bounded topology. It is not a replacement for
+an unrestricted developer workstation or a public cloud hosting service.
 
-| Request | Expected behavior |
+## Functional requirements
+
+| ID | Requirement and acceptance direction |
 | --- | --- |
-| `GET /health` | HTTP 200 and JSON containing `status: "ok"` |
-| Unknown route | A deliberate non-success response (404 where routing allows) |
+| SR-F01 | Strict blueprint schema with explicit schema/version, named approved nodes, region, duration, allowed edges and expected checks. Reject unknown fields/types, invalid references, duplicate IDs, invalid limits, arbitrary commands and prohibited targets. Canonical revision is immutable and reproducible. |
+| SR-F02 | Provide documented FastAPI contracts for validating blueprints and creating, inspecting, verifying and ending workspaces. No AWS access in default local mode. Existing legacy handler and tests remain unchanged. |
+| SR-F03 | Persist workspace ID, revision, approval status, lifecycle state, operation history, expiry and inventory with restart reconciliation. Test duplicate requests, invalid transitions, concurrent operations, failures and timeouts. |
+| SR-F04 | Compile approved topology into reviewed Terraform module inputs. Offline mock tests and static validation check intended graph, network restrictions and ownership. Do not accept executable Terraform or arbitrary code from a blueprint. |
+| SR-F05 | Plan resource count, region, runtime and estimated charges before launch. Enforce hard application-side count/type/lifetime limits; missing prices or approval block live operation. Tie exact reviewed plan to approval, invalidate after any material change. |
+| SR-F06 | After separate approval, provision an attended AWS workspace and record observed resource IDs and status. Prove reachable and intentionally denied connections in a benign owned test topology. Distinguish failed test from unavailable check. |
+| SR-F07 | Terminate only identified project-owned resources; reconcile state and real inventory. Report residual resources and failed cleanup explicitly. No unattended sessions until independent expiry enforcement and recovery are tested, including controller loss. |
+| SR-F08 | Display actual workspace lifecycle, blueprint version, planned/observed topology, check results, warnings and cleanup status via dashboard. Label simulation/demo data unmistakably. |
+| SR-F09 | Allow a blueprint to be exported, imported, forked and compared across immutable revisions. Share configuration only; exclude credentials, state, private identifiers and execution authority. Compare intent and verified behavior separately. |
+| SR-F10 | Collect bounded, sanitized and attributable evidence for testing, diagnosis, release and limitations. Publish only reviewed evidence. |
 
-The service must work in local/unit tests without deploying to AWS. The public endpoint is required only for the separately approved deployment verification milestone.
+## Initial blueprint contract (draft)
 
-## 3. Functional requirements
-- **CF-01:** Terraform defines all AWS resources used by the demonstrator; no manual console-only configuration is necessary after approved bootstrap steps.
-- **CF-02:** Terraform configuration is parameterized for region, project naming, and environment while using restrained defaults.
-- **CF-03:** API Gateway invokes Lambda through a documented HTTP API Lambda proxy integration (payload format 2.0).
-- **CF-04:** The Python handler returns a documented JSON response and has unit tests covering health and unknown-route behavior.
-- **CF-05:** Lambda uses a dedicated least-privilege execution role; the deployment identity is separate.
-- **CF-06:** CloudWatch logging is configured with bounded retention and avoids secrets in application logs.
-- **CF-07:** GitHub Actions verifies formatting, Terraform configuration, Python tests, and infrastructure security checks without creating AWS resources.
-- **CF-08:** A separately approved manual deployment workflow may assume a scoped AWS IAM role using GitHub OIDC; no long-lived AWS credentials in repository secrets.
-- **CF-09:** Document an owner-controlled deployment, smoke test, and teardown procedure; do not execute them without permission.
+Example in the root README. Version one supports only an allowlisted, small
+Linux test topology. No arbitrary scripts, images, destinations, cross-account
+targets, public inbound management ports or external scanning; service checks
+are scoped to owned workspace nodes. Approved dimensions include node count,
+instance class, port/protocol, session duration and region. Set exact limits at
+the M1/M2 review, before enabling live use. A new blueprint version requires
+revalidation and a new plan.
 
-## 4. Non-functional requirements
-- Reproducible setup on Windows with a documented shell environment; no undocumented local configuration.
-- Repository secrets, Terraform state, `.terraform/` directories, credentials, and generated artifacts are excluded from Git as appropriate.
-- Provider and dependency versions are pinned where practical.
-- Simple structure suitable for a student-owned portfolio; avoid speculative abstractions, databases, networking stacks, or excessive services.
-- All statements about tests, AWS operations, logs, or costs must be supported by actual evidence.
+## Non-functional requirements
 
-## 5. Testing and evidence
-**Pre-deployment (approved for CI once implementation is approved):**
-- `terraform fmt -check -recursive`
-- `terraform init -backend=false` followed by `terraform validate` where applicable
-- Python unit tests with recorded exit status and test counts
-- Static IaC/security scanning, with results and justified exceptions documented
-- Terraform tests, if added, must be demonstrably non-provisioning (mocked or plan-only); do not run tests that apply real cloud resources without approval
+- Reproducible offline tests; default test path cannot use AWS credentials or
+  launch resources. Verify dependency provenance and pin supported versions.
+- Idempotent operations, per-workspace locking, bounded timeouts and persistent
+  failure states. Avoid ambiguous automatic retries after cloud errors.
+- Guard access and protect secrets/state. Use approved short-lived identities;
+  intentionally limited capabilities; no broad unreviewed permissions.
+- No live provisioning before credit/eligibility, region, prices, quotas,
+  approval and cleanup design are reviewed. Default out-of-pocket cost CAD $0.
+  Estimates and budgets do not guarantee spending prevention.
+- Build accessible, understandable interfaces; show status and evidence
+  together, not decorative dashboards. No screenshot or performance claim
+  that lacks runnable implementation and evidence.
+- All privileged or destructive operations require separate scope-specific
+  approval and resource ownership verification. Preserve existing project
+  governance and owner-maintained AGENTS.md.
 
-**Post-deployment (future, owner-approved):**
-- Record the approved AWS account alias/region (not account secrets), infrastructure plan summary, and smoke-test response
-- Verify a real API response and CloudWatch log event without exposing sensitive information
-- Verify resource cleanup after an explicitly approved teardown and note any residual costs or state artifacts
+## Acceptance and verification
 
-Evidence belongs in `doc/testing.md` with commands, date, outcome, and sanitized excerpts or links to CI runs. Do not claim any item has passed before it actually has.
+The implementation plan defines milestones SR-M0 through SR-M7 with distinct
+gates. Minimum release evidence: repeatable validated blueprint; offline unit,
+integration and negative tests; approved real small AWS workspace, actual
+observed connectivity checks and cleanup; reproducible demonstration; truthful
+README with design tradeoffs, screenshots of implemented features, source-bound
+results and explicit limitations. Measure real provisioning time, verification
+outcomes, failure behavior, teardown time and cost only from approved runs;
+record sample size, region, versions and limitations. Do not invent metrics.
 
-## 6. Milestones requiring approval
-1. **M0 — Planning:** finalize architecture, this specification, and Codex command restrictions. Codex produces `doc/implementation-plan.md` in Plan Mode. **No coding.**
-2. **M1 — Offline foundation:** repo layout, Python handler, unit tests, Terraform skeleton, static validation, CI checks. **No AWS credentials or deployment.**
-3. **M2 — Infrastructure integration:** Terraform resource wiring and least-privilege IAM, plan/mock tests, security scanning, documentation. **No AWS deployment.**
-4. **M3 — Controlled AWS verification:** owner-approved state strategy, scoped OIDC role, reviewed deployment plan, manual deployment and smoke tests, documented teardown. **Requires separate explicit approval and cost review.**
-5. **M4 — Resume readiness:** refine README, architecture explanation, screenshots/CI evidence, runbook, limitations, and interview walkthrough. **Only claim verified capabilities.**
+## Out of scope initially
 
-Approval of this specification is not approval to execute any milestone. Each implementation milestone must be marked approved in `doc/implementation-plan.md` before Codex begins writing implementation code.
-
-The owner subsequently accepted M0 and explicitly authorized M1-A only. That subset is recorded in `implementation-plan.md`; the full M1 roadmap is not approved.
-
-The owner accepted the reviewed M1-A implementation on December 1, 2026 and authorized one local commit of the accepted work and acceptance documentation. This does not change the response/logging contract or authorize M1-B, AWS integration, or deployment.
-
-### M1-A response and logging contract
-
-- Require `version: "2.0"`, `requestContext.http.method: "GET"`, and exact `rawPath: "/health"` for health. Query fields do not affect routing. No path decoding, case folding, or slash normalization is performed.
-- Return `statusCode: 200`, JSON content type, body `{"status":"ok"}`, and `isBase64Encoded: false` for health. Return 404 and `{"error":"not_found"}` for other routes, unsupported payload versions, or missing/malformed routing objects.
-- Emit one JSON line to stdout per invocation with exactly `request_id`, `outcome` (`health` or `not_found`), and numeric `status`. Lambda's runtime can capture stdout; cloud ingestion has not been tested.
-- Use `context.aws_request_id` for correlation, not an event-controlled field. Accept only 1–128 ASCII letters, digits, underscores, or hyphens; otherwise emit JSON null. Never serialize arbitrary context objects.
-- Exclude event contents, headers, bodies, cookies, query fields, arbitrary paths, and source IP from application logs. Do not mutate event input or configure the process root logger.
-- Standard-library unit tests establish only local contracts. AWS routing, packaging, log collection, deployment, and production behavior remain unverified.
-
-## 7. Explicitly out of scope (initial version)
-- Persistent databases, user authentication, multi-account infrastructure, large-scale traffic generation, high-availability claims, and production SLAs.
-- Automatic deployments on every push, continuously running paid infrastructure, and autonomous billable resource provisioning.
-- Artificial commits, manipulated commit timestamps, unsupported resume claims, or hiding required attribution.
-
-## 8. Documentation deliverables
-- Root: `README.md`, `AGENTS.md`, `ARCHITECTURE.md`
-- Detail: `doc/spec.md`, `doc/implementation-plan.md`, `doc/testing.md`, `doc/decisions.md`, `doc/operations.md`
-- Diagrams, reproducible commands, CI output, security rationale, and teardown guidance as the project matures.
-
-## 9. Open decisions for owner review
-- Confirm `ca-central-1` as default AWS region or pick another supported region.
-- Choose the initial Terraform state/backend approach before any AWS deployment.
-- Approve the precise CI security scanner, runtime version, and repository branch-protection rules in Codex Plan Mode.
-- Decide whether AWS deployment is necessary to call the project resume-ready; until then label it a validated IaC prototype, not a deployed service.
+Public multi-tenant operation, arbitrary user execution, production SLAs,
+internet-facing vulnerable services, general-purpose security scanning,
+unlimited resources, self-authorizing live operations, and mandatory C code.
+A separate C diagnostic agent is optional if a measured engineering need
+justifies it. Broad cloud service adoption is not a success criterion.
