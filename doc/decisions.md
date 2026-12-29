@@ -1,3 +1,33 @@
+# SpawnReady — Engineering Decisions and Historical CloudForge Record
+
+## Redesign decisions (2026-12-29)
+
+- **SR-D01 Product:** versioned, reproducible bounded AWS environments for
+  infrastructure development/troubleshooting; educational labs secondary.
+- **SR-D02 Core:** Python + FastAPI and Boto3 for orchestration; Terraform for
+  infrastructure. Keep the accepted legacy handler unchanged. Optional C
+  diagnostic agent only if justified and separately reviewed.
+- **SR-D03 Execution:** start local and single-owner, with SQLite and explicit
+  lifecycle/approval state. Separate mock/offline checks from live evidence.
+- **SR-D04 Budget:** CAD $0 out-of-pocket default. Verify credits, pricing and
+  allowed services; estimates cannot guarantee cost. Initial live runs attended,
+  independently reconciled; unattended sessions require tested independent
+  recovery and expiry enforcement.
+- **SR-D05 Migration:** preserve Git history, accepted source and prior draft
+  work without automatically merging it. Old Lambda-specific milestones,
+  versions and authorization scopes are historical, not approvals or selected
+  dependencies for the new project. Preserve security/tool integrity and
+  owner-review requirements and evaluate actual dependency compatibility
+  before any new implementation.
+- **SR-D06 Evidence:** documentation approval covers documentation only.
+  Publish verified results with limitations; do not present conceptual diagrams
+  as live product screens.
+
+---
+
+The original CloudForge decisions below are preserved for audit. Their status
+and planned technology baseline apply to the former product only.
+
 # CloudForge — Decisions and Security Dispositions
 
 **Status:** Owner-selected decisions; local M1-A owner-accepted December 1, 2026. M1-B and later milestones remain unapproved.

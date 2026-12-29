@@ -183,3 +183,24 @@ VibeDoctor returned `no_projects`; its additional static check was unavailable a
 The owner subsequently accepted M1-A and authorized one local commit of the nine reviewed files plus the documentation-only authorization-status correction in `ARCHITECTURE.md`, with acceptance/evidence updates in README and detailed documentation. Before those documentation updates, the handler and tests matched the accepted hashes above. They were left unchanged, so the 19 tests were not rerun for this documentation-only closeout. M1-B and later milestones remain unapproved.
 
 Nonblocking owner follow-up: `AGENTS.md` still labels the existing implementation-plan and testing documents as not yet created. It remains unchanged. All AWS, packaging/runtime, cloud logging, Linux, CI, infrastructure, and security-review limitations above remain in force.
+
+---
+
+## SpawnReady redesign preflight — 2026-12-29
+
+Read-only retrieval of `app/handler.py` and `tests/test_handler.py` from the
+accepted main revision `baca41a87cd87ebe635e2ef9478f712f1959324c`. Materialized
+only those two files into a temporary isolated directory; SHA-256 matched the
+historical acceptance values recorded above:
+
+| File | SHA-256 |
+| --- | --- |
+| app/handler.py | e0dfc274f3d3bd99a780ebaf9672941ee6624ccae7b737cebb0a799d5bf45cda |
+| tests/test_handler.py | 3c5b65a48bb571cb2f802daec5108d4966a6556c0fec1a62bbb45b7be6c8d035 |
+
+Command: `python -B -m unittest discover -s tests -p 'test_*.py' -v`.
+Observed Linux Python 3.12.16: 19 test methods, 0.009 s, OK, native exit 0.
+This verifies preserved legacy behavior under this environment only. No AWS
+calls, new dependencies, Terraform commands, hosted CI, infrastructure tests
+or SpawnReady feature implementations were performed. New product requirements
+remain unverified. The historical CloudForge evidence above remains intact.
