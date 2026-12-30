@@ -1,0 +1,73 @@
+name: SR-M4 credential-free verification
+on:
+  push:
+    branches:
+      - codex/sr-m4-offline-dashboard
+permissions:
+  contents: read
+concurrency:
+  group: spawnready-sr-m4-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Verify npm lock and dependency audit; install with scripts disabled
+        working-directory: frontend
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+          npm_config_ignore_scripts: 'true'
+          npm_config_fund: 'false'
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const lock = JSON.parse(fs.readFileSync('package-lock.json','utf8'));
+          for (const [path,p] of Object.entries(lock.packages)) {
+            if (!path) continue;
+            if (!p.resolved?.startsWith('https://registry.npmjs.org/') || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(p.integrity ?? '')) throw Error('Unreviewable package '+path);
+          }
+          JS
+          npm audit --audit-level=moderate
+          npm ci --ignore-scripts --no-audit --no-fund
+          git diff --exit-code -- package-lock.json
+          npm test
+          npm run build
+      - name: Fresh hash-locked Python dependencies and backend tests
+        env:
+          AWS_EC2_METADATA_DISABLED: 'true'
+          PIP_INDEX_URL: https://pypi.org/simple
+        run: |
+          python -m venv "$RUNNER_TEMP/spawnready-venv"
+          "$RUNNER_TEMP/spawnready-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+          "$RUNNER_TEMP/spawnready-venv/bin/python" -B -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Actual local browser and loopback integration
+        env:
+          AWS_EC2_METADATA_DISABLED: 'true'
+        run: |
+          set -euo pipefail
+          export SPAWNREADY_CHROME="$(command -v google-chrome || command -v google-chrome-stable)"
+          "$SPAWNREADY_CHROME" --version
+          "$RUNNER_TEMP/spawnready-venv/bin/python" -B -m app.server --db "$RUNNER_TEMP/dashboard.sqlite3" --port 8000 >"$RUNNER_TEMP/server.log" 2>&1 &
+          backend=$!
+          cd frontend
+          npm run preview >"$RUNNER_TEMP/preview.log" 2>&1 &
+          preview=$!
+          trap 'kill "$backend" "$preview" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl --noproxy '*' -fsS http://127.0.0.1:8000/health >/dev/null && curl --noproxy '*' -fsS http://127.0.0.1:4173/health >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --noproxy '*' -fsS http://127.0.0.1:4173/health
+          SPAWNREADY_TEST_PORT=8000 npm run test:loopback
+          node --test tests/browser.integration.ts

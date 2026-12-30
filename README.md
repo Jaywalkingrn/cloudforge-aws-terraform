@@ -7,10 +7,10 @@ creating, reproducing and troubleshooting temporary AWS environments. It is
 designed for developers, infrastructure engineers and students who need a
 working network of services, not just a single cloud-hosted development shell.
 
-> **Development status:** SR-M1 and SR-M5 are owner-merged; SR-M2 has verified offline Terraform mock tests and policy/cost preflight. A
+> **Development status:** SR-M1, SR-M2 and SR-M5 are merged; SR-M4 has completed offline dashboard build and real loopback browser verification. A
 > strict blueprint compiler, durable SQLite jobs, FastAPI/CLI interface and
 > deterministic simulation are implemented and exercised locally. No actual
-> AWS infrastructure, live Terraform deployment, dashboard or independent expiry
+> AWS infrastructure, live Terraform deployment, public dashboard or independent expiry
 > service is implemented. There is no public deployment.
 
 ## The problem
@@ -198,6 +198,30 @@ simulated reachability checks, and an empty simulated inventory after end.
 See [the reproducible demo](doc/sr-m1-engine.md) for the exact API contracts
 and failure/recovery semantics.
 
+### Local simulation dashboard
+
+The React/TypeScript dashboard has a reviewed npm lock, production build,
+real loopback API integration and headless browser tests. It displays immutable
+blueprint fingerprints, intended topology, queued jobs, expected versus
+recorded simulated connectivity, cleanup states and event history. It is
+not hosted and cannot operate AWS. See [dashboard evidence](doc/sr-m4-dashboard.md).
+
+With the hash-locked Python environment activated, use two local terminals:
+
+```bash
+# Terminal 1, repository root
+python -m app.server --db .spawnready/dashboard.sqlite3
+# Terminal 2
+cd frontend
+npm ci --ignore-scripts --no-audit --no-fund
+npm test
+npm run build
+npm run preview
+```
+
+Open http://127.0.0.1:4173. Never expose the unauthenticated local services
+publicly. The demonstration is simulation only.
+
 ### Reproduce, share and compare
 
 Exported revisions are content-addressed blueprint intent, not a snapshot of
@@ -220,8 +244,7 @@ security constraints, verification and a failing-versus-corrected demo.
 The candidate wheel lock covers Python 3.12, Linux glibc x86-64 and Windows
 x86-64. Create an isolated environment and install only the reviewed,
 hash-pinned binary artifacts from PyPI when network access is available.
-Fresh-install and Windows verification are still pending; do not bypass
-the hash lock.
+A fresh Linux hash-locked installation passed in CI; Windows verification and comprehensive Python vulnerability review remain pending. Do not bypass the hash lock.
 
 ```bash
 python -m venv .venv
@@ -280,7 +303,7 @@ cloud deployment or dashboard.
 | SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-merged; Linux hash-locked installation verified; security review and Windows remain pending |
 | SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Native mock verification passed; no live AWS deployment |
 | SR-M3 | Attended, approved AWS provisioning, checks and verified cleanup | Planned; credit and operation approvals required |
-| SR-M4 | Dashboard, versioned topology, workspace history | Planned |
+| SR-M4 | Dashboard, versioned topology, workspace history | Built and browser-verified in offline simulation |
 | SR-M5 | Blueprint sharing, forking and revision comparisons | Offline implementation and tests complete |
 | SR-M6 | Recovery, independent expiration enforcement and reconciliation | Planned; prerequisite to unattended sessions |
 | SR-M7 | Reproducible demonstration, benchmarks, documentation and release | Planned |
@@ -310,6 +333,7 @@ successful plan does not establish a functioning live deployment.
 - [Engineering decisions and historical dispositions](doc/decisions.md)
 - [Offline engine design, API and demo](doc/sr-m1-engine.md)
 - [SR-M2 Terraform candidate and cost preflight](doc/sr-m2-preflight.md)
+- [Local dashboard and browser verification](doc/sr-m4-dashboard.md)
 - [Verification evidence](doc/testing.md)
 - [AWS environment and policy evidence](doc/aws-environment.md)
 
