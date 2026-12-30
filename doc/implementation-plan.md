@@ -39,7 +39,7 @@ verification and publication safeguards. This does not release other gates.
 | SR-M1 | Offline application and orchestration foundation | Owner-merged in PR #5; fresh hash-locked install/security review pending |
 | SR-M2 | Offline Terraform, policy and cost planning | Offline scope authorized; native Terraform validation pending |
 | SR-M3 | Controlled live AWS verification | Approval, credit review and per-operation scopes required |
-| SR-M4 | Dashboard and evidence presentation | Offline scope authorized |
+| SR-M4 | Dashboard and evidence presentation | Offline candidate; React build and browser checks pending |
 | SR-M5 | Reproducibility and collaboration | Offline scope authorized; implemented and tested |
 | SR-M6 | Automatic expiry and reliable recovery | Approval required; unattended live sessions blocked until accepted |
 | SR-M7 | Reproducible portfolio release | Approval required; evidence-gated |
@@ -101,6 +101,7 @@ deploy, merge, rename, activate a workflow or use credits.
 - Test accessible layout, API contracts, error/empty/loading states, long
   labels, and traceability from displayed results to underlying evidence.
   No unauthenticated public control plane.
+- Evidence and build gate: [dashboard candidate](sr-m4-dashboard.md).
 
 ### SR-M5 — revision sharing and comparison
 

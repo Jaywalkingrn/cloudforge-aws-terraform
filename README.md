@@ -10,7 +10,7 @@ working network of services, not just a single cloud-hosted development shell.
 > **Development status:** SR-M1 is owner-merged and SR-M5 adds tested offline revision sharing. A
 > strict blueprint compiler, durable SQLite jobs, FastAPI/CLI interface and
 > deterministic simulation are implemented and exercised locally. No actual
-> AWS infrastructure, Terraform worker, dashboard or independent expiry
+> AWS infrastructure, Terraform worker, verified dashboard build or independent expiry
 > service is implemented. There is no public deployment.
 
 ## The problem
@@ -198,6 +198,15 @@ simulated reachability checks, and an empty simulated inventory after end.
 See [the reproducible demo](doc/sr-m1-engine.md) for the exact API contracts
 and failure/recovery semantics.
 
+### Local dashboard (SR-M4 candidate)
+
+The proposed React/TypeScript console displays the immutable blueprint,
+permitted network edges, lifecycle jobs, simulated checks and event history.
+It includes explicit unrecorded/failed states, offline scope labels and a
+loopback-only API proxy. The candidate is **not built or browser-verified**.
+Review the [dashboard verification gate](doc/sr-m4-dashboard.md) before installing
+any frontend dependencies or running it.
+
 ### Reproduce, share and compare
 
 Exported revisions are content-addressed blueprint intent, not a snapshot of
@@ -280,7 +289,7 @@ cloud deployment or dashboard.
 | SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-merged; fresh dependency install/security review pending |
 | SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Planned; separately authorize |
 | SR-M3 | Attended, approved AWS provisioning, checks and verified cleanup | Planned; credit and operation approvals required |
-| SR-M4 | Dashboard, versioned topology, workspace history | Planned |
+| SR-M4 | Dashboard, versioned topology, workspace history | Offline source candidate; build/browser tests pending |
 | SR-M5 | Blueprint sharing, forking and revision comparisons | Offline implementation and tests complete |
 | SR-M6 | Recovery, independent expiration enforcement and reconciliation | Planned; prerequisite to unattended sessions |
 | SR-M7 | Reproducible demonstration, benchmarks, documentation and release | Planned |
