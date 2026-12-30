@@ -273,3 +273,25 @@ remain pending. No real provisioning, AWS network behavior, live cost,
 teardown or automatic expiry claimed. Further milestones not authorized by
 this evidence. The separately recorded five live/seven simulated AWS
 authorization checks retain their owner-reported attribution.
+
+---
+
+## SR-M2 candidate — 2026-12-30
+
+Merged SR-M1 baseline d81f449ffcd6854cc769cfcdf8ea8533ef2854f8, 27 verified remote blobs. Baseline 43/43 passed. New preflight, mock-only runner and static contract tests added. Final isolated credential-free environment test command `python -B -m unittest discover -s tests -p "test_*.py" -q`: 51 methods, OK, exit 0. Test counts are methods, not subtests. Demo command on the documented blueprint yielded synthetic USD 0.022192 with live authorization false. No Terraform executable was present, so no native Terraform commands were executed. Official version releases reviewed; signature/checksum verification and provider lock remain outstanding. The checked-in runner refuses unverified tooling and a regression test confirms no subprocess invocation. Static contract assertions are not Terraform verification. No AWS access, paid resources, state creation, or CI activation. Prior SR-M1 dependency-security verification remains pending.
+
+A single oversized shell argument while preparing the new baseline exceeded the executor argument limit; corrected by comparing and copying the existing verified local blobs against all 27 current remote blob hashes. No repository changes were made by the failed materialization.
+
+| Tested source/candidate module | SHA-256 |
+| --- | --- |
+| app/preflight.py | cd107bb11007855c04035c51eada5407e1eb1412d61eda2e2a3666eb404a12b5 |
+| app/terraform_verify.py | 7b77a4acbf64682747343a7abdcd227f7dce996673736594b07aaf72d0dec6f8 |
+| app/simulation.py | 0c6da46c9cfd4a56dbdfd26198a9d2875c4764d8f446c65bc8d249888586d93e |
+| tests/test_preflight.py | 54d094cccd795409aaab05847fbcdcee071216e331b5ba3ed435f1be3fff9413 |
+| tests/test_engine.py | d60d1e99d29ea39ed374f6a5eb6dcda256bfd53879958c8155275971101186d3 |
+| infra/toolchain.json | 1e792d925c5e668d3f01a99ab977d63db6611087e2a68556bfaf4aa3d5ce05a2 |
+| infra/workspace/main.tf | f9c1f7c6b48f3d25208e18624f591b110284fff39abd0b876626b4fe7ed15070 |
+| infra/workspace/outputs.tf | 0348eae35025dd22a424decdbad0775c2d265b0c6c96d97e7386150f2fde2b5a |
+| infra/workspace/tests/offline.tftest.hcl | ac057bbf5310ea165184a2c3c169591ab1c2394d2df08db88d6b49a181fe9b75 |
+| infra/workspace/variables.tf | 9ab702088fd541250b4d7c6f527f4c82ddad9f203fa0d25c986f6b060cb28f5a |
+| infra/workspace/versions.tf | a419aa950a99831af87ce4e044c2390c3fa43bc341130e47a4ecf86c9664e7e5 |

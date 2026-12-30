@@ -7,7 +7,7 @@ creating, reproducing and troubleshooting temporary AWS environments. It is
 designed for developers, infrastructure engineers and students who need a
 working network of services, not just a single cloud-hosted development shell.
 
-> **Development status:** SR-M1 is an offline-engine review candidate. A
+> **Development status:** SR-M1 is the owner-reviewed and merged offline engine; SR-M2 is an unverified Terraform review candidate. A
 > strict blueprint compiler, durable SQLite jobs, FastAPI/CLI interface and
 > deterministic simulation are implemented and exercised locally. No actual
 > AWS infrastructure, Terraform worker, dashboard or independent expiry
@@ -260,8 +260,8 @@ cloud deployment or dashboard.
 | Milestone | Goal | Status |
 | --- | --- | --- |
 | SR-M0 | Redesign, specification, architecture and migration | Owner-merged |
-| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Implemented review candidate; dependency verification/owner acceptance pending |
-| SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Planned; separately authorize |
+| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-reviewed and merged; fresh dependency/security verification pending |
+| SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Python preflight candidate; Terraform verification blocked |
 | SR-M3 | Attended, approved AWS provisioning, checks and verified cleanup | Planned; credit and operation approvals required |
 | SR-M4 | Dashboard, versioned topology, workspace history | Planned |
 | SR-M5 | Blueprint sharing, forking and revision comparisons | Planned |
@@ -292,6 +292,7 @@ successful plan does not establish a functioning live deployment.
 - [Implementation plan and approval gates](doc/implementation-plan.md)
 - [Engineering decisions and historical dispositions](doc/decisions.md)
 - [Offline engine design, API and demo](doc/sr-m1-engine.md)
+- [SR-M2 Terraform candidate and cost preflight](doc/sr-m2-preflight.md)
 - [Verification evidence](doc/testing.md)
 - [AWS environment and policy evidence](doc/aws-environment.md)
 

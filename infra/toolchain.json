@@ -1,0 +1,11 @@
+{
+  "status": "unverified",
+  "terraform_version": "1.17.2",
+  "provider_version": "6.75.0",
+  "official_terraform_release": "https://releases.hashicorp.com/terraform/1.17.2/",
+  "official_provider_release": "https://releases.hashicorp.com/terraform-provider-aws/6.75.0/",
+  "verified_terraform_binary_sha256": null,
+  "verified_provider_zip_sha256": null,
+  "verified_lockfile_sha256": null,
+  "reason": "Official release listings reviewed; signatures, archive/binary hashes and provider lock not independently verified."
+}
