@@ -54,8 +54,8 @@ do not merge a candidate with unresolved blocking checks.
 | Milestone | Objective | Status |
 | --- | --- | --- |
 | SR-M0 | Product specification, architecture, migration | Documentation authorized; review before merge |
-| SR-M1 | Offline application and orchestration foundation | Owner-merged in PR #5; fresh hash-locked install/security review pending |
-| SR-M2 | Offline Terraform, policy and cost planning | Review candidate; native Terraform/signature/lock verification blocked |
+| SR-M1 | Offline application and orchestration foundation | Owner-merged in PR #5; Linux hash-locked install verified; Windows/security review pending |
+| SR-M2 | Offline Terraform, policy and cost planning | Native mock tests, signature and lock verified; live AWS gated |
 | SR-M3 | Controlled live AWS verification | Approval, credit review and per-operation scopes required |
 | SR-M4 | Dashboard and evidence presentation | Offline scope authorized |
 | SR-M5 | Reproducibility and collaboration | Offline scope authorized; implemented and tested |
@@ -160,3 +160,7 @@ destructive history operations, no unapproved deletion or dependency changes,
 no credentials/state/secret logs in Git, no AWS work beyond separately approved
 operations, CAD $0 default out-of-pocket spending. Keep user identities
 separate. Document any deviations and obtain review before expanding scope.
+
+### 2026-12-30 — SR-M2 verification checkpoint
+
+Owner additionally authorized narrowly scoped credential-free GitHub Actions verification. Standard public-repository runner only, contents: read, no AWS credentials, OIDC, deployments, paid resources, cache or artifact upload. Run [52738394767](https://github.com/Jaywalkingrn/spawnready/actions/runs/52738394767): signed archive checks, committed Linux provider lock, isolated `fmt`, backend-free readonly `init`, `validate`, and 3/3 mock-plan tests passed; 61/61 actual Python tests passed after fresh hash-locked install. SR-M3 remains unauthorized; no actual AWS access or live deployment.

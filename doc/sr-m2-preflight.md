@@ -1,9 +1,6 @@
 # SR-M2 — Offline Terraform and policy preflight (review candidate)
 
-**Status:** Python policy/preflight and candidate infrastructure source
-implemented; Terraform executable, signed toolchain verification, provider
-lock and native Terraform validation/mock tests unavailable. No live
-infrastructure, Terraform real plan or Terraform execution occurred.
+**Status:** Python policy/preflight and candidate infrastructure source implemented; signed Terraform and provider archives, Linux provider lock and native mock verification passed on credential-free GitHub Actions. No live infrastructure or real Terraform plan, apply or destroy occurred.
 
 ## Candidate logical topology
 
@@ -19,7 +16,7 @@ flowchart LR
     S[Private service node]
     A -->|Paired SG references, TCP 8080| S
   end
-  M -. mock validation pending .-> V
+  M -. verified mock plan only .-> V
 ```
 
 The module proposes one VPC (10.42.0.0/24), one private subnet
@@ -70,13 +67,9 @@ spending approval; authorized incremental budget remains CAD $0.
 
 Pinned candidates: [Terraform 1.17.2](https://releases.hashicorp.com/terraform/1.17.2/)
 and [AWS provider 6.75.0](https://releases.hashicorp.com/terraform-provider-aws/6.75.0/).
-The official release listings and signed checksum filenames were reviewed;
-no archives, signatures, extracted executable hashes or provider lock
-were independently verified. The checked-in `infra/toolchain.json` is
-deliberately unverified. The runner refuses to execute when this is so, or
-if any reviewed artifact or lock is missing/mismatched.
+The initial candidate was blocked by missing tools. A separately authorized standard GitHub Actions runner fetched both signed checksum files and archives, verified the published full signing key fingerprint and SHA-256 checksums, generated the Linux provider lock without network access, and pinned the extracted binary, provider zip and lock hashes in `infra/toolchain.json`. The runner refuses missing/mismatched digests or network interfaces beyond loopback.
 
-When approved verification prerequisites become available, use a
+To reproduce the verified checks, use a
 network-disabled environment with no AWS credentials, a signed-checksum
 verified Linux amd64 Terraform binary and provider archive, and a reviewed
 provider lockfile. The runner has a fixed allowlist: fmt check, backend-free
@@ -85,9 +78,7 @@ mock-provider **plan-only** test file. It stages the exact module files and
 verified artifacts into a private temporary directory, strips inherited
 credentials/config, sets a fixed CLI config, does not use a shell, uses
 bounded timeouts, and reports command-level results without publishing raw
-state or logs. It currently cannot execute because the toolchain is blocked.
-Only the future separately reviewed manifest/lock may enable it; the
-execution environment must enforce network isolation. See HashiCorp's
+state or logs. The checked-in manifest and lock bind the verified artifacts; execution requires network isolation. The CI script downloads and verifies official archives before invoking the fixed commands in a separate network namespace. See HashiCorp's
 [provider mocking guide](https://developer.hashicorp.com/terraform/language/tests/mocking).
 
 ## Actual verification and remaining work
@@ -95,7 +86,4 @@ execution environment must enforce network isolation. See HashiCorp's
 The Python tests exercise fixture cost arithmetic, unknown-price denial,
 fingerprint changes, invalid/forged input, static source contract and
 unverified runner refusal. Static assertions are not an HCL parser, provider
-schema validation or native Terraform test. Native formatting, validation,
-mock-plan results, checksum signature verification and provider lock remain
-blocking before routine merge or SR-M2 acceptance. No state or plan files
-generated. SR-M3, live deployment, real IAM changes and spend remain gated.
+schema validation or native Terraform test. Native formatting, backend-free readonly init, validation and mock-plan tests all exited zero; 3/3 native plan-only mock tests passed, including two negative cases. The combined backend suite passed 61/61 after a fresh Linux hash-locked Python install. See [run 52738394767](https://github.com/Jaywalkingrn/spawnready/actions/runs/52738394767). No real state or plan files were published. SR-M3, live deployment, real IAM changes and spend remain gated.

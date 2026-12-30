@@ -1,7 +1,7 @@
 """Guarded Terraform mock-only verification runner. It fails closed by default.
 
 No user-supplied commands, Terraform source, credentials, network targets or
-arbitrary provider paths. Only a future reviewed toolchain manifest can unlock
+arbitrary provider paths. Only a reviewed toolchain manifest can unlock
 execution; an absent binary/lock/source remains a blocking check.
 """
 from __future__ import annotations
@@ -62,7 +62,7 @@ def mock_verify(binary: Path, provider_zip: Path):
     """Linux amd64 candidate; caller paths are accepted only after fixed digest checks.
 
     This function is for an isolated, network-disabled verification environment.
-    The checked-in manifest is intentionally unverified and blocks all execution.
+    The checked-in manifest binds signed artifacts and lock; missing or altered inputs block execution.
     """
     m = _reviewed_manifest()
     if provider_zip.name != PROVIDER_ZIP:
