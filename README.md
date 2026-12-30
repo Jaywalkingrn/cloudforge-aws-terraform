@@ -7,11 +7,11 @@ creating, reproducing and troubleshooting temporary AWS environments. It is
 designed for developers, infrastructure engineers and students who need a
 working network of services, not just a single cloud-hosted development shell.
 
-> **Development status:** SpawnReady is the approved redesign of CloudForge.
-> The repository currently contains the accepted local Python health-handler
-> foundation and its tests. The blueprint engine, Terraform workspace
-> provisioning, dashboard, and live AWS verification are planned, not yet
-> implemented. There is no public deployment.
+> **Development status:** SR-M1 is an offline-engine review candidate. A
+> strict blueprint compiler, durable SQLite jobs, FastAPI/CLI interface and
+> deterministic simulation are implemented and exercised locally. No actual
+> AWS infrastructure, Terraform worker, dashboard or independent expiry
+> service is implemented. There is no public deployment.
 
 ## The problem
 
@@ -61,7 +61,7 @@ flowchart LR
   A --> T
 ```
 
-## How SpawnReady is intended to work
+## Target cloud architecture (planned)
 
 ```mermaid
 flowchart TD
@@ -91,7 +91,7 @@ flowchart TD
 - **Reconciliation** checks actual owned resources after a deployment or
   cleanup rather than trusting only local application state.
 
-### Proposed blueprint (illustrative, not executable today)
+### Blueprint example (valid offline contract)
 
 ```yaml
 schema_version: 1
@@ -99,7 +99,7 @@ name: private-service-demo
 version: 1
 workspace:
   duration_minutes: 60
-  region: ca-central-1
+  region: us-east-2
 nodes:
   - name: application
     kind: linux-test-node
@@ -145,6 +145,95 @@ state and recovery decisions.
 
 ## What you can run today
 
+SR-M1 implements the following **simulation-only** workflow.
+
+```mermaid
+flowchart LR
+  C[Local CLI] --> B[Strict blueprint compiler]
+  A[Loopback FastAPI] --> B
+  B -->|Canonical JSON + SHA-256| S[(SQLite)]
+  C --> J[Durable job engine]
+  A --> J
+  J <--> S
+  J --> F[Deterministic fake adapter]
+  F -->|Simulated inventory and checks| J
+  J -->|Lifecycle evidence| S
+```
+
+The engine stores immutable validated intent separately from simulated
+observations. A plan can be previewed but grants no live execution authority.
+
+| Local action | Result |
+| --- | --- |
+| Create | Validated blueprint with deterministic fingerprint |
+| Plan | Simulated node/edge count, selected region; live cost unknown |
+| Start | Simulated nodes and expected-vs-observed reachability |
+| Verify | Simulated checks; mismatch blocks running status |
+| End | Simulated inventory cleared; explicit ended state |
+| Cancel/timeout | Visible terminal job; uncertain starts/ends require cleanup |
+
+### Quick start (offline)
+
+The CLI and core engine use Python 3.12's standard library. From the repository
+root, with no cloud credentials or dependencies:
+
+```bash
+python -m app.cli --db .spawnready/demo.sqlite3 create doc/example-blueprint.json --key example-create
+```
+
+Use the returned workspace ID for the next commands. Each submit returns a
+job ID; run that exact job to process it once. Substitute the actual IDs
+rather than the placeholders.
+
+```bash
+python -m app.cli --db .spawnready/demo.sqlite3 submit WORKSPACE_ID plan --key plan-1
+python -m app.cli --db .spawnready/demo.sqlite3 run WORKSPACE_ID JOB_ID
+# Repeat submit/run for start, verify and end, each with a unique key.
+python -m app.cli --db .spawnready/demo.sqlite3 get WORKSPACE_ID
+python -m app.cli --db .spawnready/demo.sqlite3 events WORKSPACE_ID
+```
+
+Expected example: two logical nodes, one allowed connection, two matched
+simulated reachability checks, and an empty simulated inventory after end.
+See [the reproducible demo](doc/sr-m1-engine.md) for the exact API contracts
+and failure/recovery semantics.
+
+### FastAPI server and tests
+
+The candidate wheel lock covers Python 3.12, Linux glibc x86-64 and Windows
+x86-64. Create an isolated environment and install only the reviewed,
+hash-pinned binary artifacts from PyPI when network access is available.
+Fresh-install and Windows verification are still pending; do not bypass
+the hash lock.
+
+```bash
+python -m venv .venv
+# Linux: source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+python -B -m unittest discover -s tests -p "test_*.py" -v
+python -m app.server --db .spawnready/demo.sqlite3
+```
+
+The server binds to 127.0.0.1:8000 only. It is a local development control
+plane without authentication; do not expose it publicly. Send
+`X-SpawnReady-Local: 1` on mutation requests and an `Idempotency-Key` on
+create/submit. The header and Host allowlist are defense in depth, **not**
+authentication. Example:
+
+```bash
+curl -X POST http://127.0.0.1:8000/v1/blueprints/validate \
+  -H 'Content-Type: application/json' -H 'X-SpawnReady-Local: 1' \
+  --data-binary @doc/example-blueprint.json
+```
+
+The full suite includes schema rejection, deterministic revisions, concurrent
+idempotency/claiming, cancellation, simulated timeout/recovery, failed cleanup,
+API contracts and CLI round trips. See [testing and evidence](doc/testing.md);
+the results are offline only.
+
+### Preserved legacy health handler
+
 The original CloudForge application foundation implements an AWS HTTP API v2
 event handler, not the future FastAPI control plane. Its strict local contract:
 
@@ -157,10 +246,10 @@ The standard-library code requires no AWS credentials or third-party
 packages. From the repository root with an appropriate Python executable:
 
 ```bash
-python -B -m unittest discover -s tests -p "test_*.py" -v
+python -B -m unittest discover -s tests -p "test_handler.py" -v
 ```
 
-The 19 accepted tests are preserved. A redesign preflight on Linux/Python
+The 19 accepted legacy tests are preserved. To run only those without FastAPI, use `python -B -m unittest discover -s tests -p "test_handler.py" -v`. A redesign preflight on Linux/Python
 3.12.16 ran the exact source/test files and all 19 passed locally; see
 [verification evidence](doc/testing.md) for attribution, source hashes and
 limitations. This is not verification of the planned API, infrastructure,
@@ -170,8 +259,8 @@ cloud deployment or dashboard.
 
 | Milestone | Goal | Status |
 | --- | --- | --- |
-| SR-M0 | Redesign, specification, architecture and migration | Approved documentation scope; review before merge |
-| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Planned; separately authorize |
+| SR-M0 | Redesign, specification, architecture and migration | Owner-merged |
+| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Implemented review candidate; dependency verification/owner acceptance pending |
 | SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Planned; separately authorize |
 | SR-M3 | Attended, approved AWS provisioning, checks and verified cleanup | Planned; credit and operation approvals required |
 | SR-M4 | Dashboard, versioned topology, workspace history | Planned |
@@ -202,7 +291,9 @@ successful plan does not establish a functioning live deployment.
 - [Product specification and acceptance criteria](doc/spec.md)
 - [Implementation plan and approval gates](doc/implementation-plan.md)
 - [Engineering decisions and historical dispositions](doc/decisions.md)
+- [Offline engine design, API and demo](doc/sr-m1-engine.md)
 - [Verification evidence](doc/testing.md)
+- [AWS environment and policy evidence](doc/aws-environment.md)
 
 The repository preserves CloudForge's original history and accepted work.
 The previous Terraform redesign draft is retained separately for review; its

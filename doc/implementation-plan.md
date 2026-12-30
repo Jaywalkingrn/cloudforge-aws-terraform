@@ -36,7 +36,7 @@ verification and publication safeguards. This does not release other gates.
 | Milestone | Objective | Status |
 | --- | --- | --- |
 | SR-M0 | Product specification, architecture, migration | Documentation authorized; review before merge |
-| SR-M1 | Offline application and orchestration foundation | Authorized; blueprint compiler under development |
+| SR-M1 | Offline application and orchestration foundation | Implemented draft; isolated offline tests pass; fresh hash-locked install/security review and owner acceptance pending |
 | SR-M2 | Offline Terraform, policy and cost planning | Approval required |
 | SR-M3 | Controlled live AWS verification | Approval, credit review and per-operation scopes required |
 | SR-M4 | Dashboard and evidence presentation | Approval required |
@@ -65,6 +65,12 @@ deploy, merge, rename, activate a workflow or use credits.
 - Test allowed and rejected schemas, idempotency, state transitions, concurrency,
   cancellation, timeout, partial failure and restart recovery. Preserve the
   existing handler tests. Credential-free unit/integration suite must pass; no AWS.
+- Implementation candidate and evidence: [offline engine](sr-m1-engine.md) and
+  [verification](testing.md). Python 3.12/standard-library unittest chosen instead
+  of installing pytest; no test dependency needed. Isolated copied-runtime and
+  local loopback smoke checks passed. Fresh hash-locked installation and current
+  dependency vulnerability review still pending; do not claim acceptance or merge
+  until outstanding checks/review are resolved.
 
 ### SR-M2 — infrastructure and policy engine
 - Choose minimal reviewed Terraform/provider baseline; verify signed checksums,

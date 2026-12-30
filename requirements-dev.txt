@@ -1,0 +1,3 @@
+-r requirements.txt
+# Test runner: Python 3.12 unittest (standard library).
+# No pytest/httpx dependency: direct ASGI contract tests avoid external clients.
