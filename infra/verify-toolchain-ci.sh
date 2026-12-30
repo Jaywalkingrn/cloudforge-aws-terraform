@@ -52,3 +52,24 @@ for p in [lock,*sorted((root/'module').glob('*.tf')),*sorted((root/'module/tests
     print('TF_CANDIDATE_FILE '+str(p.relative_to(root/'module'))+' '+digest(p)+' '+base64.b64encode(data).decode())
 print('TF_CANDIDATE_ONLY — reviewed signed archives and candidate lock; native validation/mock tests not yet executed')
 PY
+
+# Second phase: verify immutable reviewed values and run the fixed mock-only runner.
+if python -c 'import json; assert json.load(open("infra/toolchain.json"))["status"] == "verified"'; then
+  cmp "$root/module/.terraform.lock.hcl" infra/workspace/.terraform.lock.hcl
+  for f in main.tf outputs.tf variables.tf versions.tf tests/offline.tftest.hcl; do
+    cmp "$root/module/$f" "infra/workspace/$f"
+  done
+  offline /usr/bin/python3 -B - "$root/bin/terraform" "$provider" <<'PY'
+import json, sys
+from pathlib import Path
+from app.terraform_verify import mock_verify
+r=mock_verify(Path(sys.argv[1]),Path(sys.argv[2]))
+print("NATIVE_MOCK_RESULTS "+json.dumps(r))
+assert [x.get("command") for x in r]==["fmt","init","validate","test"]
+assert all(x.get("exit_code")==0 for x in r)
+assert r[-1].get("test_counts")=={"passed":3,"failed":0}
+PY
+else
+  echo "Toolchain remains a candidate; refusal to accept unchecked output."
+  exit 1
+fi

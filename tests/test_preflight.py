@@ -89,8 +89,20 @@ class PreflightTests(unittest.TestCase):
 
     @patch("app.terraform_verify.subprocess.run")
     def test_runner_blocks_without_reviewed_toolchain(self, execute):
-        with self.assertRaisesRegex(VerificationBlocked, "toolchain_not_verified"):
-            mock_verify(Path("/does/not/exist"), Path("/does/not/exist"))
+        with tempfile.TemporaryDirectory() as temp:
+            manifest=Path(temp)/"toolchain.json"
+            manifest.write_text('{"status":"unverified"}')
+            with patch("app.terraform_verify.MANIFEST", manifest), self.assertRaisesRegex(VerificationBlocked, "toolchain_not_verified"):
+                mock_verify(Path("/does/not/exist"), Path("/does/not/exist"))
+        execute.assert_not_called()
+
+    @patch("app.terraform_verify.subprocess.run")
+    @patch("app.terraform_verify.socket.if_nameindex", return_value=[(1, "lo"), (2, "eth0")])
+    @patch("app.terraform_verify.verify_artifact")
+    @patch("app.terraform_verify._reviewed_manifest", return_value={})
+    def test_runner_requires_isolated_network(self, manifest, artifacts, interfaces, execute):
+        with self.assertRaisesRegex(VerificationBlocked, "network_isolation_required"):
+            mock_verify(Path("/does/not/exist"), Path("/tmp/terraform-provider-aws_6.75.0_linux_amd64.zip"))
         execute.assert_not_called()
 
     def test_artifact_digest_mismatch_fail_closed(self):

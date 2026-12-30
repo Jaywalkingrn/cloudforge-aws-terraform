@@ -11,6 +11,8 @@ import json
 import os
 import re
 import shutil
+import socket
+import sys
 import subprocess
 import tempfile
 from pathlib import Path
@@ -68,6 +70,9 @@ def mock_verify(binary: Path, provider_zip: Path):
     verify_artifact(binary, m.get("verified_terraform_binary_sha256"))
     verify_artifact(provider_zip, m.get("verified_provider_zip_sha256"))
     verify_artifact(MODULE / LOCK, m.get("verified_lockfile_sha256"))
+    # Refuse execution before subprocess when any non-loopback interface is present.
+    if sys.platform != "linux" or any(name != "lo" for _, name in socket.if_nameindex()):
+        raise VerificationBlocked("network_isolation_required")
     with tempfile.TemporaryDirectory(prefix="spawnready-tf-") as temp:
         root = Path(temp)
         stage = root / "workspace"
@@ -103,10 +108,17 @@ def mock_verify(binary: Path, provider_zip: Path):
         for command in COMMANDS:
             try:
                 outcome = subprocess.run([str(executable), *command], cwd=stage, env=env,
-                                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                                         stderr=subprocess.DEVNULL, timeout=120, check=False,
+                                         stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                         timeout=120, check=False,
                                          shell=False)
-                results.append({"command": command[0], "exit_code": outcome.returncode})
+                item = {"command": command[0], "exit_code": outcome.returncode}
+                if command[0] == "test":
+                    match = re.search(r"(\d+) passed, (\d+) failed", outcome.stdout)
+                    if match:
+                        item["test_counts"] = {"passed": int(match[1]), "failed": int(match[2])}
+                if outcome.returncode:
+                    item["diagnostic_titles"] = re.findall(r"(?m)^Error: ([^\r\n]{1,180})$", outcome.stderr)[:4]
+                results.append(item)
                 if outcome.returncode != 0:
                     break
             except (subprocess.TimeoutExpired, OSError):

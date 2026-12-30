@@ -1,11 +1,13 @@
 {
-  "status": "unverified",
+  "status": "verified",
   "terraform_version": "1.17.2",
   "provider_version": "6.75.0",
+  "verified_terraform_binary_sha256": "dbfef0be43ba2117481be510d3b83a2d8cdfa6ae7ec69c5aeb04b3947956ff7e",
+  "verified_provider_zip_sha256": "6b59582cebdf72fbd59bb5d857c2e6c9e1621d3e6aac0ebd74ec86616de80c6a",
+  "verified_lockfile_sha256": "d4c92e70ae5012550f8cb7a20142dade2c379aba356be7282770fbe852b79ff6",
+  "signing_key_fingerprint": "C874011F0AB405110D02105534365D9472D7468F",
+  "terraform_archive_sha256": "e6f16b2f0b137ee5729caa8c4e79a3bae4ee261acd198a1fcfa8584a6296605b",
   "official_terraform_release": "https://releases.hashicorp.com/terraform/1.17.2/",
   "official_provider_release": "https://releases.hashicorp.com/terraform-provider-aws/6.75.0/",
-  "verified_terraform_binary_sha256": null,
-  "verified_provider_zip_sha256": null,
-  "verified_lockfile_sha256": null,
-  "reason": "Official release listings reviewed; signatures, archive/binary hashes and provider lock not independently verified."
+  "evidence": "GitHub Actions run 52737934293 job 163223629289: signed checksums verified and isolated Linux lock generated; native test gate separate."
 }
