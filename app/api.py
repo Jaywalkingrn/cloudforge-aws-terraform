@@ -11,6 +11,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.blueprint import MAX_BODY, BlueprintError, compile_blueprint, strict_json
 from app.engine import Engine, EngineError
+from app.revisions import compare_revisions, exact, export_revision, fork_revision, import_revision
 
 
 async def read_json(request):
@@ -65,6 +66,33 @@ def create_app(db: Path | str, *, engine: Engine | None = None):
     async def create(request: Request, idempotency_key: str = Header()):
         revision = compile_blueprint(await read_json(request))
         return await run_in_threadpool(engine.create, revision, idempotency_key)
+
+    @api.get("/v1/workspaces/{wid}/revision")
+    def revision(wid: str):
+        return export_revision(compile_blueprint(engine.get(wid)["blueprint"]))
+
+    @api.post("/v1/revisions/import", status_code=201)
+    async def import_shared(request: Request, idempotency_key: str = Header()):
+        imported = import_revision(await read_json(request))
+        return await run_in_threadpool(engine.create, imported, idempotency_key)
+
+    @api.post("/v1/revisions/fork", status_code=201)
+    async def fork_shared(request: Request, idempotency_key: str = Header()):
+        data = exact(await read_json(request), ("revision", "name"))
+        forked = fork_revision(import_revision(data["revision"]), data["name"])
+        return await run_in_threadpool(engine.create, forked, idempotency_key)
+
+    @api.post("/v1/revisions/compare")
+    async def compare_shared(request: Request):
+        data = exact(await read_json(request), ("before", "after"))
+        return compare_revisions(import_revision(data["before"]), import_revision(data["after"]))
+
+    @api.post("/v1/workspaces/compare")
+    async def compare_saved(request: Request):
+        data = exact(await read_json(request), ("before", "after"))
+        if any(type(data[k]) is not str or len(data[k]) > 128 for k in ("before", "after")):
+            raise EngineError("invalid_workspace", 422)
+        return await run_in_threadpool(engine.compare, data["before"], data["after"])
 
     @api.get("/v1/workspaces/{wid}")
     def workspace(wid: str):
