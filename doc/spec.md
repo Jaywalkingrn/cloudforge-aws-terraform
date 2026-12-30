@@ -2,8 +2,9 @@
 
 **Owner:** Jay (Jaywalkingrn)
 **Approved direction:** 2026-12-29.
-**Scope:** documentation redesign is authorized; implementation, cloud
-operations and later milestones are not authorized by this document.
+**Scope:** this specification sets target requirements, not authorization.
+SR-M1 is separately authorized and under review; live operations and later
+milestones retain independent approval gates.
 
 ## Product objective
 
@@ -30,7 +31,8 @@ an unrestricted developer workstation or a public cloud hosting service.
 
 ## Initial blueprint contract (draft)
 
-Example in the root README. Version one supports only an allowlisted, small
+The implemented offline contract is documented in [SR-M1 engine](sr-m1-engine.md)
+and [example blueprint](example-blueprint.json). Version one supports only an allowlisted, small
 Linux test topology. No arbitrary scripts, images, destinations, cross-account
 targets, public inbound management ports or external scanning; service checks
 are scoped to owned workspace nodes. Approved dimensions include node count,

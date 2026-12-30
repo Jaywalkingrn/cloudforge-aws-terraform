@@ -56,3 +56,14 @@ htmlcov/
 .env.*
 !.env.example
 .work/
+
+# SpawnReady private runtime state (never publish)
+.spawnready/
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm

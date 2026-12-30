@@ -15,12 +15,28 @@ applies to SpawnReady. Existing grants and work orders for CloudForge require
 explicit reconciliation before execution against the new requirements. The
 owner-maintained AGENTS.md remains unchanged.
 
+## SR-M1 independent implementation authorization
+
+Owner-authorized grant PE-20261229-SR-M1 (December 29, 2026), effective
+until SR-M1 is accepted/complete or revoked. Baseline reconciled to
+`b060ac7e909bf7a68ce8d794ebb44a7f7c4e6512` after owner-merged, documentation-only
+PR #4. Approved scope: strict versioned blueprint validation and immutable
+fingerprints, local Python/FastAPI and SQLite lifecycle orchestration, fake
+adapter, credential-free tests, reproducible setup and documentation. Review
+and pin dependencies, preserve legacy handler/test contract, and record
+actual evidence. All work remains offline, CAD $0 incremental spending.
+No live AWS/credentials, Terraform engine, dashboard, hosted CI activation,
+deployment, later milestones or changes to owner-maintained AGENTS.md. Stop
+at readiness for owner acceptance; later milestones require separate approval.
+Routine reviewed in-scope publication is authorized subject to the existing
+verification and publication safeguards. This does not release other gates.
+
 ## Milestone gates
 
 | Milestone | Objective | Status |
 | --- | --- | --- |
 | SR-M0 | Product specification, architecture, migration | Documentation authorized; review before merge |
-| SR-M1 | Offline application and orchestration foundation | Approval required |
+| SR-M1 | Offline application and orchestration foundation | Implemented draft; isolated offline tests pass; fresh hash-locked install/security review and owner acceptance pending |
 | SR-M2 | Offline Terraform, policy and cost planning | Approval required |
 | SR-M3 | Controlled live AWS verification | Approval, credit review and per-operation scopes required |
 | SR-M4 | Dashboard and evidence presentation | Approval required |
@@ -49,6 +65,12 @@ deploy, merge, rename, activate a workflow or use credits.
 - Test allowed and rejected schemas, idempotency, state transitions, concurrency,
   cancellation, timeout, partial failure and restart recovery. Preserve the
   existing handler tests. Credential-free unit/integration suite must pass; no AWS.
+- Implementation candidate and evidence: [offline engine](sr-m1-engine.md) and
+  [verification](testing.md). Python 3.12/standard-library unittest chosen instead
+  of installing pytest; no test dependency needed. Isolated copied-runtime and
+  local loopback smoke checks passed. Fresh hash-locked installation and current
+  dependency vulnerability review still pending; do not claim acceptance or merge
+  until outstanding checks/review are resolved.
 
 ### SR-M2 — infrastructure and policy engine
 - Choose minimal reviewed Terraform/provider baseline; verify signed checksums,

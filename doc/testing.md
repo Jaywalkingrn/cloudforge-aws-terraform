@@ -204,3 +204,72 @@ This verifies preserved legacy behavior under this environment only. No AWS
 calls, new dependencies, Terraform commands, hosted CI, infrastructure tests
 or SpawnReady feature implementations were performed. New product requirements
 remain unverified. The historical CloudForge evidence above remains intact.
+
+---
+
+## SR-M1 manual development — 2026-12-30
+
+Baseline: main `b060ac7e909bf7a68ce8d794ebb44a7f7c4e6512`.
+All baseline file blobs were materialized from that exact revision and Git
+blob hashes matched the remote tree. Existing handler and tests remain
+byte-identical to accepted source hashes documented above. No AWS credentials,
+SDK, API calls, Terraform, CI activation, cloud provisioning or paid resources.
+
+### Tests actually executed
+
+- Linux CPython 3.12.16. Initial preserved legacy suite: 19/19 passed.
+- First integrated engine test: 34/35 methods passed; the deeply nested JSON
+  rejection case failed. Added explicit depth bound, then 39/39 passed with
+  API contract tests. Added cleanup/error/expiry regression tests: 42/42.
+- Final credential-free full suite: 43 methods in 2.188 seconds, exit 0.
+  Command: `python -B -m unittest discover -s tests -p 'test_*.py' -v`;
+  run with stripped environment and EC2 metadata disabled. Subtests not
+  counted separately. Includes 19 identical legacy methods and 24 new methods.
+- Isolated CPython 3.12 venv without pip/system site packages: copied the
+  exact 13 installed Linux runtime distributions after verifying **420**
+  SHA-256 RECORD entries (zero mismatches in the required set). Full suite:
+  43 methods in 2.135 seconds, exit 0. Actual local Uvicorn HTTP checks
+  (GET health and POST blueprint validate) both returned HTTP 200; valid
+  fingerprint, no external network/AWS. Test runner terminated process
+  (return -15), not a graceful-shutdown claim. The disposable DB was not
+  published. No client dependency was needed; httpx is not in the lock.
+- Dependency candidates and exact wheel SHA-256 are in requirements.txt.
+  PyPI exact release files reviewed; offline pip dry-run with hash/binary
+  flags recognized the installed Linux versions. No wheel download, fresh
+  hash-lock installation, independent attestation check, vulnerability scan,
+  or Windows test occurred. An exploratory unrelated certifi RECORD check
+  had one mismatch; certifi/httpx were excluded and not used by the final
+  isolated test. Do not treat the above as a blanket security approval.
+
+### Source-bound evidence
+
+The following SHA-256 values bind the evidence to the implementation/test
+files actually exercised and the dependency lock. Documentation edits do not
+change the tested source.
+
+| File | SHA-256 |
+| --- | --- |
+| app/api.py | d7224aa691993b30f7585a618047ff605084d0b1f6abb04133340388073bfc1b |
+| app/blueprint.py | 21f96dc9da51540263e55df2fdb38800ae89b3e8caf3e6f473fa76e48d658895 |
+| app/cli.py | 88545684fe8eeab8a1b3ddf2c15efe40b0b19583c4b8e922657203d55c892438 |
+| app/engine.py | 54e80a09f42035b000619455a5771f2ffd2091852c05c49c4ccae2c7d7a749e9 |
+| app/handler.py | e0dfc274f3d3bd99a780ebaf9672941ee6624ccae7b737cebb0a799d5bf45cda |
+| app/server.py | 86158ca7c974ff8f7034a58d05945f60c467ace638a11c192dcbba9848622288 |
+| app/simulation.py | 7e7b66f87f595d677d334a4f2ebe5c539176914d20dd85bc13b197ff5dd8e800 |
+| doc/example-blueprint.json | fb5057774c66cc19abc4c6848c9f672ddcfe58cc445fcf66c1426b0d71d445ec |
+| requirements-dev.txt | a8770b55223c5be1575bc004fa9d15e325437b64fd2e1e4ce75f31a5f3e660bd |
+| requirements.txt | e0c3f7c31c262fd04654743b625c21bb28ee5ae7d749013b4838220cb2f45ca3 |
+| tests/test_api.py | cd9cd304ae1f59b09e8e252a27ea5570595acb9e845b43dd9549cc0c8333c186 |
+| tests/test_blueprint.py | 99ee7c462cdf4e6a8e1924873bbe5c775c592ae850503c8a0f52c1e00fd2a1b1 |
+| tests/test_cli.py | 13fa689a460761e2a6cf32c1c142b385f58a3389c0fb886d99e55292e0d0cd45 |
+| tests/test_engine.py | 199e4b8bb3b80315fc6fd19eb5fdbbf6b518a4628f952fa36a1059eb7dbd84f9 |
+| tests/test_handler.py | 3c5b65a48bb571cb2f802daec5108d4966a6556c0fec1a62bbb45b7be6c8d035 |
+
+### Acceptance status
+
+Implementation is a review candidate, not an owner-accepted milestone.
+Fresh isolated hash-locked wheel installation and dependency-security review
+remain pending. No real provisioning, AWS network behavior, live cost,
+teardown or automatic expiry claimed. Further milestones not authorized by
+this evidence. The separately recorded five live/seven simulated AWS
+authorization checks retain their owner-reported attribution.
