@@ -1,6 +1,9 @@
 """Deterministic fake adapter; no AWS SDK, network, shell or external target."""
 from __future__ import annotations
 
+from app.blueprint import compile_blueprint
+from app.preflight import build_preview
+
 
 class SimulationFailure(Exception):
     def __init__(self, code="simulated_failure", inventory=()):
@@ -19,7 +22,9 @@ class FakeAdapter:
             return {"plan": {"region": blueprint["workspace"]["region"],
                              "nodes": len(blueprint["nodes"]),
                              "connections": len(blueprint["connections"]),
-                             "live_cost": None, "live_authorized": False}}
+                             "live_cost": None, "live_authorized": False,
+                             "offline_preflight": build_preview(
+                                 workspace["id"], compile_blueprint(blueprint))}}
         if action == "end":
             return {"inventory": [], "checks": []}
         if action == "start":

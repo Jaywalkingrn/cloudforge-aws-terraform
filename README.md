@@ -7,10 +7,10 @@ creating, reproducing and troubleshooting temporary AWS environments. It is
 designed for developers, infrastructure engineers and students who need a
 working network of services, not just a single cloud-hosted development shell.
 
-> **Development status:** SR-M1 is owner-merged and SR-M5 adds tested offline revision sharing. A
+> **Development status:** SR-M1 and SR-M5 are owner-merged; SR-M2 has verified offline Terraform mock tests and policy/cost preflight. A
 > strict blueprint compiler, durable SQLite jobs, FastAPI/CLI interface and
 > deterministic simulation are implemented and exercised locally. No actual
-> AWS infrastructure, Terraform worker, dashboard or independent expiry
+> AWS infrastructure, live Terraform deployment, dashboard or independent expiry
 > service is implemented. There is no public deployment.
 
 ## The problem
@@ -277,8 +277,8 @@ cloud deployment or dashboard.
 | Milestone | Goal | Status |
 | --- | --- | --- |
 | SR-M0 | Redesign, specification, architecture and migration | Owner-merged |
-| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-merged; fresh dependency install/security review pending |
-| SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Planned; separately authorize |
+| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-merged; Linux hash-locked installation verified; security review and Windows remain pending |
+| SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Native mock verification passed; no live AWS deployment |
 | SR-M3 | Attended, approved AWS provisioning, checks and verified cleanup | Planned; credit and operation approvals required |
 | SR-M4 | Dashboard, versioned topology, workspace history | Planned |
 | SR-M5 | Blueprint sharing, forking and revision comparisons | Offline implementation and tests complete |
@@ -309,6 +309,7 @@ successful plan does not establish a functioning live deployment.
 - [Implementation plan and approval gates](doc/implementation-plan.md)
 - [Engineering decisions and historical dispositions](doc/decisions.md)
 - [Offline engine design, API and demo](doc/sr-m1-engine.md)
+- [SR-M2 Terraform candidate and cost preflight](doc/sr-m2-preflight.md)
 - [Verification evidence](doc/testing.md)
 - [AWS environment and policy evidence](doc/aws-environment.md)
 

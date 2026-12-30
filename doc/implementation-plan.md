@@ -31,13 +31,31 @@ at readiness for owner acceptance; later milestones require separate approval.
 Routine reviewed in-scope publication is authorized subject to the existing
 verification and publication safeguards. This does not release other gates.
 
+## Offline destination authorization — 2026-12-30
+
+Owner explicitly reviewed and approved SR-M1 PR #5, merged at
+`d81f449ffcd6854cc769cfcdf8ea8533ef2854f8`. Authorization PE-20261230-SR-OFFLINE
+covers offline SR-M2, SR-M4 and SR-M5, including routine reviewed PRs and
+merges of fully verified in-scope work without repeated approval.
+The SR-M1 code baseline is accepted; fresh hash-locked installation,
+dependency vulnerability review and Windows verification remain outstanding.
+These are not waived or claimed as passed. CAD $0 incremental budget.
+SR-M2: credential-free Terraform modules, trusted inputs, policy/cost
+preflight and isolated mock tests. SR-M4: local simulation dashboard.
+SR-M5: validated portable revision sharing and comparison. Independent
+offline work can progress if another scope is blocked, without claiming
+an unmet dependency. No actual AWS access, normal plan/apply/destroy,
+CI activation, cloud credentials/credits or hosted deployment. SR-M3,
+SR-M6 and SR-M7 remain gated. Stop at the offline destination or revocation;
+do not merge a candidate with unresolved blocking checks.
+
 ## Milestone gates
 
 | Milestone | Objective | Status |
 | --- | --- | --- |
 | SR-M0 | Product specification, architecture, migration | Documentation authorized; review before merge |
-| SR-M1 | Offline application and orchestration foundation | Owner-merged in PR #5; fresh hash-locked install/security review pending |
-| SR-M2 | Offline Terraform, policy and cost planning | Offline scope authorized; native Terraform validation pending |
+| SR-M1 | Offline application and orchestration foundation | Owner-merged in PR #5; Linux hash-locked install verified; Windows/security review pending |
+| SR-M2 | Offline Terraform, policy and cost planning | Native mock tests, signature and lock verified; live AWS gated |
 | SR-M3 | Controlled live AWS verification | Approval, credit review and per-operation scopes required |
 | SR-M4 | Dashboard and evidence presentation | Offline scope authorized |
 | SR-M5 | Reproducibility and collaboration | Offline scope authorized; implemented and tested |
@@ -142,3 +160,7 @@ destructive history operations, no unapproved deletion or dependency changes,
 no credentials/state/secret logs in Git, no AWS work beyond separately approved
 operations, CAD $0 default out-of-pocket spending. Keep user identities
 separate. Document any deviations and obtain review before expanding scope.
+
+### 2026-12-30 — SR-M2 verification checkpoint
+
+Owner additionally authorized narrowly scoped credential-free GitHub Actions verification. Standard public-repository runner only, contents: read, no AWS credentials, OIDC, deployments, paid resources, cache or artifact upload. Run [52738394767](https://github.com/Jaywalkingrn/spawnready/actions/runs/52738394767): signed archive checks, committed Linux provider lock, isolated `fmt`, backend-free readonly `init`, `validate`, and 3/3 mock-plan tests passed; 61/61 actual Python tests passed after fresh hash-locked install. SR-M3 remains unauthorized; no actual AWS access or live deployment.
