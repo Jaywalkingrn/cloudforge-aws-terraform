@@ -10,6 +10,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from app.blueprint import Revision
+from app.revisions import compare_workspaces
 from app.simulation import FakeAdapter, SimulationFailure
 
 KEY = re.compile(r"[A-Za-z0-9_-]{1,128}")
@@ -142,6 +143,14 @@ class Engine:
         with self.write() as c:
             self._reconcile(c, wid)
             return self._view(self._workspace(c, wid))
+
+    def compare(self, before, after):
+        # One SQLite transaction: both views belong to the same read boundary.
+        with self.write() as c:
+            for wid in sorted({before, after}):
+                self._reconcile(c, wid)
+            return compare_workspaces(self._view(self._workspace(c, before)),
+                                      self._view(self._workspace(c, after)))
 
     def events(self, wid, after=0):
         with self.write() as c:
