@@ -1,0 +1,20 @@
+name: SR-M2 credential-free verification
+on:
+  push:
+    branches:
+      - codex/sr-m2-offline-preflight
+permissions:
+  contents: read
+concurrency:
+  group: spawnready-sr-m2-verification
+  cancel-in-progress: true
+jobs:
+  review-toolchain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - name: Verify signed archives and generate candidate offline lock
+        run: bash infra/verify-toolchain-ci.sh
