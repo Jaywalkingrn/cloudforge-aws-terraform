@@ -52,6 +52,9 @@ class EngineTests(unittest.TestCase):
         self.assertEqual(self.complete("plan")["status"], "succeeded")
         self.assertIsNone(self.engine.get(self.wid)["plan"]["live_cost"])
         self.assertFalse(self.engine.get(self.wid)["plan"]["live_authorized"])
+        preview = self.engine.get(self.wid)["plan"]["offline_preflight"]
+        self.assertEqual(preview["cost"]["verdict"], "deny_unknown_price")
+        self.assertFalse(preview["live_authorized"])
         # New engine process over same database can resume *queued* jobs.
         pending = self.engine.enqueue(self.wid, "start", "start")
         self.engine = Engine(self.path, clock=self.clock)

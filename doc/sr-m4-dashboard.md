@@ -1,98 +1,81 @@
-# SR-M4 — local dashboard candidate
+# SR-M4 — Local simulation dashboard
 
-## Intent and design
+## Design and verified boundary
 
-React/TypeScript single-page console, separated from the accepted Python
-backend. Explicit simulation label, workspace metadata and fingerprint, legal
-lifecycle controls with separate queue/run/cancel, reload by workspace and job
-ID, topology as accessible node cards and directed allowed-edge list,
-expected versus recorded simulated connectivity, and paginated local event
-history. No AWS operations, CloudWatch data, public deployment or permission
-changes. Missing observations are shown as not recorded; absent inventory is
-not proof that an actual resource is absent. A job error and cleanup_pending
-are visible rather than represented as success.
+React/TypeScript single-page console on the accepted Python backend:
+workspace creation/opening, immutable blueprint fingerprints, separate queue/run/cancel
+controls, recovery by workspace and job ID, accessible intended-topology node
+cards and directed edges, expected vs recorded simulated checks, cleanup and
+durable paginated events. Unrecorded checks are not failures; absent simulated
+inventory is not proof of real AWS deletion. Both dev and built preview listen
+on loopback only and proxy to the local FastAPI service. No cloud credentials,
+external targets, public deployment, CloudWatch claims or AWS operations.
+The local header is defense in depth, not authentication.
 
-The development and preview servers are configured for loopback only with
-fixed ports, no CORS, and a same-origin proxy to the existing loopback FastAPI
-server. The client sends the existing mutation guard and stable idempotency
-key across a failed request retry; it never attaches credentials and rejects
-redirects. Local guards are not authentication. Do not use a public listener,
-tunnel, hosted preview, or remote access. The backend remains the lifecycle
-authority. Dashboard state is observation, not live orchestration.
+## Engineering challenges and fixes
 
-## Engineering decisions, problems and fixes
+- The original environment lacked React, TypeScript, Vite and cached npm
+  artifacts. Isolated pure TypeScript model/API modules and verified their
+  actual code using Node's native test runner; the initial build failed with
+  exit 127 (tsc missing). A separately authorized standard free GitHub Actions
+  runner generated a candidate lock without executing package scripts
+  ([run 52737760244](https://github.com/Jaywalkingrn/spawnready/actions/runs/52737760244)).
+  Reviewed all 71 package integrity entries, registry origins and direct pins
+  before committing the lock; exact SHA-256 acee5aec85932b977f8f10af1b69b96a9c026abad54c1b1a1661458e93ae6363.
+  Reviewed Playwright-core 1.66.1 for actual Chrome integration with the
+  runner's system browser; install scripts disabled, no browser artifact upload.
+- First actual build failed on TypeScript 7 TS2882: missing CSS side-effect
+  import declaration ([run 52738584102](https://github.com/Jaywalkingrn/spawnready/actions/runs/52738584102)).
+  Added Vite's client declarations in frontend/src/vite-env.d.ts. Rebuilt and
+  verified browser interaction in the next run.
+- Missing simulated check results must not appear as failures. The pure view
+  model requires simulation-labelled matching evidence; the browser integration
+  deliberately removes a permitted edge and proves the resulting failed check,
+  cleanup_pending state, restored job access, and empty inventory after end.
+- The console serializes requests and uses stable idempotency keys during failed
+  retries, maps safe local API error codes, rejects unexpected response mode
+  and external redirects. The backend remains lifecycle authority.
 
-- React, TypeScript, Vite and npm cache packages are absent in this executor.
-  Node 24.24.0 can execute non-JSX erasable TypeScript; separated the API
-  client and view model from JSX to test their actual code without pretending
-  a React build occurred. Verified official versions for candidate direct
-  dependency pins; no dependency artifacts or transitive lock are verified.
-- Missing simulated checks must not be failures. The view model matches the
-  immutable intended edge and expected outcome, accepts only consistent
-  simulation-labelled results, and separately marks not recorded. The
-  loopback integration deliberately removes a permitted edge, observes the
-  real simulator transition to cleanup_pending, and verifies the UI model's
-  failure classification before simulated end.
-- Request retry can otherwise queue/create twice. Client serializes operations
-  and reuses the idempotency key until the corresponding request succeeds.
-  Backend enforces state transitions/idempotency independently. The user can
-  reopen a saved job after a page refresh; job IDs are visible in event history.
-- A generic API error could disclose internal or malicious text to the user.
-  The client maps allowlisted stable codes to useful messages and otherwise
-  reports the HTTP status; request failures are explicit. Browser-rendered
-  values are plain React text, not raw HTML.
+## Actual verification (2026-12-30)
 
-## Actual tests, 2026-12-30
+[Run 52738728953](https://github.com/Jaywalkingrn/spawnready/actions/runs/52738728953),
+head 75e207c6e8cad2dd35cd23425578b8a0a20b87b1: fresh hash-locked Python install
+and 52/52 backend tests; npm audit reported zero vulnerabilities; npm ci
+with install scripts disabled; six Node contract tests; real TypeScript and
+Vite production build; one actual local HTTP API client integration; one
+actual Chrome 158 browser integration exercising semantic labels, keyboard
+focus, alert/status feedback, invalid JSON and missing workspace errors, maximum
+length blueprint/node names, 375px viewport overflow check, simulation-only
+badges, job queue/run/reload, deliberate failure, events, and end with empty
+simulated inventory. The browser requests were restricted to the preview
+origin. These are real browser interactions with a **simulated** infrastructure
+backend. They are not a full accessibility audit, visual screenshot review,
+cross-browser or live AWS tests. No published screenshots or public deployment.
 
-On Linux Node 24.24.0, six actual Node built-in test methods passed:
+## Reproduction
+
+Use Python 3.12 and the hash-pinned dependencies in requirements.txt, Node 24,
+and the reviewed npm lock. Start the local server with a fresh disposable DB:
 ```bash
-cd frontend
-node --test tests/*.test.ts
-```
-The API client and model were tested without npm dependencies, including malformed response rejection. The attempted npm run build exited 127 at tsc: not found. One additional
-actual Node integration test passed against the existing FastAPI 3.12 process
-on an isolated ephemeral 127.0.0.1 port and a disposable SQLite database. It
-used real local HTTP and the dashboard client; created a simulated workspace,
-queued, read and ran plan/start, checked the intentionally failed
-connectivity result and cleanup_pending, read events, and ended with empty
-simulated inventory. The process was stopped. No real AWS test was executed.
-
-To repeat this integration in a disposable local environment:
-```bash
-# Terminal 1, repository root; choose a new private disposable DB path.
 python -m app.server --db .spawnready/dashboard-test.sqlite3 --port 8000
-# Terminal 2
-cd frontend
-SPAWNREADY_TEST_PORT=8000 node --test tests/loopback.integration.ts
 ```
-Stop the local test server at the end. Use a fresh DB for each run.
-
-## Blocking verification before acceptance
-
-This is a source candidate only. Do not merge or publish as a working UI until:
-1. Verify current package origins, release metadata, registry integrity and
-   complete transitive lock, review risks and scripts; create a reproducible
-   reviewed package-lock.json. Review current vulnerabilities.
-2. Install with the reviewed lock in an isolated environment with no AWS
-   credentials, no unreviewed install scripts or global tool changes. Run
-   npm ci with the reviewed script policy, npm test and npm run build.
-3. Run the local preview against the actual isolated backend and verify
-   accessible keyboard navigation, status/error announcements, narrow
-   mobile viewport, long node/workspace IDs, empty/invalid input, API error
-   and connection loss, job recovery, actual simulated lifecycle and
-   accurate evidence labels. Capture only genuine screenshots with synthetic
-   data. Check the proxy does not listen publicly or follow external routes.
-4. Run the combined backend test suite, compare source hashes, document the
-   actual build/browser result and keep CI activation separately gated.
-
-Direct pins are candidates drawn from official package/release listings:
-[React](https://www.npmjs.com/package/react),
-[React DOM](https://www.npmjs.com/package/react-dom),
-[TypeScript releases](https://github.com/microsoft/TypeScript/releases),
-[Vite](https://www.npmjs.com/package/vite),
-[React types](https://www.npmjs.com/package/@types/react) and
-[React DOM types](https://www.npmjs.com/package/@types/react-dom).
-They are not a lock or a security attestation.
-
-Owner authorization PE-20261230-SR-OFFLINE. No new AWS operations, credentials,
-CI workflow activation, spending or release claim.
+In a second terminal:
+```bash
+cd frontend
+npm ci --ignore-scripts --no-audit --no-fund
+npm audit --audit-level=moderate
+npm test
+npm run build
+npm run preview
+```
+Visit http://127.0.0.1:4173 and do not expose services publicly. With an
+installed reviewed Chrome binary and the two loopback servers:
+```bash
+SPAWNREADY_TEST_PORT=8000 npm run test:loopback
+SPAWNREADY_CHROME=/path/to/google-chrome node --test tests/browser.integration.ts
+```
+Use a fresh disposable test DB for each run. Shut down both services after
+verification. GitHub Actions workflow uses standard public-runner only,
+contents:read, commit-pinned setup/checkout actions, feature-branch-only
+trigger, and no AWS credentials, OIDC, deployment, cache or artifact upload.
+SR-M3, SR-M6 and SR-M7 remain gated. No paid resource or spend.

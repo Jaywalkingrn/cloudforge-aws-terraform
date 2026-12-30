@@ -1,0 +1,31 @@
+name: SR-M2 credential-free verification
+on:
+  push:
+    branches:
+      - codex/sr-m2-offline-preflight
+permissions:
+  contents: read
+concurrency:
+  group: spawnready-sr-m2-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Fresh hash-locked Python dependencies and combined tests
+        env:
+          AWS_EC2_METADATA_DISABLED: 'true'
+          PIP_INDEX_URL: https://pypi.org/simple
+        run: |
+          python -m venv "$RUNNER_TEMP/spawnready-venv"
+          "$RUNNER_TEMP/spawnready-venv/bin/python" -m pip install --require-hashes --only-binary=:all: -r requirements.txt
+          "$RUNNER_TEMP/spawnready-venv/bin/python" -B -m unittest discover -s tests -p 'test_*.py' -v
+      - name: Signed toolchain, readonly lock, isolated native mock tests
+        run: bash infra/verify-toolchain-ci.sh
