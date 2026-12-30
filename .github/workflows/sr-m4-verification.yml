@@ -1,0 +1,46 @@
+name: SR-M4 credential-free verification
+on:
+  push:
+    branches:
+      - codex/sr-m4-offline-dashboard
+permissions:
+  contents: read
+concurrency:
+  group: spawnready-sr-m4-verification
+  cancel-in-progress: true
+jobs:
+  review-lock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - name: Generate candidate lock without running package scripts
+        working-directory: frontend
+        env:
+          npm_config_registry: https://registry.npmjs.org/
+          npm_config_ignore_scripts: 'true'
+          npm_config_audit: 'false'
+          npm_config_fund: 'false'
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import crypto from 'node:crypto';
+          const data = fs.readFileSync('package-lock.json');
+          const lock = JSON.parse(data);
+          for (const [path, p] of Object.entries(lock.packages)) {
+            if (!path) continue;
+            if (!p.resolved?.startsWith('https://registry.npmjs.org/') || !/^sha512-[A-Za-z0-9+/]+={0,2}$/.test(p.integrity ?? '')) throw Error('Unreviewable package origin/integrity: '+path);
+          }
+          console.log('LOCK_SHA256 '+crypto.createHash('sha256').update(data).digest('hex'));
+          const encoded = data.toString('base64');
+          for (let i=0; i<encoded.length; i+=1024) console.log('LOCK_CHUNK '+String(i/1024).padStart(4,'0')+' '+encoded.slice(i,i+1024));
+          console.log('LOCK_CANDIDATE_ONLY — no install, build or acceptance performed');
+          JS
