@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "private-service-demo",
+  "version": 1,
+  "workspace": {"duration_minutes": 60, "region": "us-east-2"},
+  "nodes": [
+    {"name": "application", "kind": "linux-test-node"},
+    {"name": "service", "kind": "linux-test-node"}
+  ],
+  "connections": [
+    {"from": "application", "to": "service", "protocol": "tcp", "port": 8080}
+  ],
+  "checks": [
+    {"type": "connectivity", "from": "application", "to": "service", "protocol": "tcp", "port": 8080, "expected": "reachable"},
+    {"type": "connectivity", "from": "service", "to": "application", "protocol": "tcp", "port": 8080, "expected": "denied"}
+  ]
+}
