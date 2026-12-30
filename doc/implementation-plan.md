@@ -54,11 +54,11 @@ do not merge a candidate with unresolved blocking checks.
 | Milestone | Objective | Status |
 | --- | --- | --- |
 | SR-M0 | Product specification, architecture, migration | Documentation authorized; review before merge |
-| SR-M1 | Offline application and orchestration foundation | Owner-reviewed and merged code; fresh hash-locked install/security review pending |
+| SR-M1 | Offline application and orchestration foundation | Owner-merged in PR #5; fresh hash-locked install/security review pending |
 | SR-M2 | Offline Terraform, policy and cost planning | Review candidate; native Terraform/signature/lock verification blocked |
 | SR-M3 | Controlled live AWS verification | Approval, credit review and per-operation scopes required |
-| SR-M4 | Offline dashboard and evidence presentation | Authorized; simulation only |
-| SR-M5 | Reproducibility and collaboration | Authorized; offline sharing only |
+| SR-M4 | Dashboard and evidence presentation | Offline scope authorized |
+| SR-M5 | Reproducibility and collaboration | Offline scope authorized; implemented and tested |
 | SR-M6 | Automatic expiry and reliable recovery | Approval required; unattended live sessions blocked until accepted |
 | SR-M7 | Reproducible portfolio release | Approval required; evidence-gated |
 
@@ -87,8 +87,8 @@ deploy, merge, rename, activate a workflow or use credits.
   [verification](testing.md). Python 3.12/standard-library unittest chosen instead
   of installing pytest; no test dependency needed. Isolated copied-runtime and
   local loopback smoke checks passed. Fresh hash-locked installation and current
-  dependency vulnerability review still pending; do not claim acceptance or merge
-  until outstanding checks/review are resolved.
+  dependency vulnerability review still pending; owner explicitly reviewed
+  these limitations and approved PR #5 for merge.
 
 ### SR-M2 — infrastructure and policy engine
 - Choose minimal reviewed Terraform/provider baseline; verify signed checksums,
@@ -121,10 +121,18 @@ deploy, merge, rename, activate a workflow or use credits.
   No unauthenticated public control plane.
 
 ### SR-M5 — revision sharing and comparison
+
+Owner authorization PE-20261230-SR-OFFLINE (December 30, 2026) permits
+independent offline SR-M2, SR-M4 and SR-M5 work with tested PRs and merges,
+without repeat review requests. This does not authorize new dependency
+risks, CI activation, live AWS operations, permissions or expenditure.
+SR-M5 targets strictly validated portable intent and local simulated evidence.
+
 - Export/import canonical blueprint revisions, fork into a new identity,
   compare topology, configuration and verified outcomes.
 - Validate imported content, do not embed secrets/state/cloud credentials or
   transfer approval. Test deterministic diffs, invalid input and isolation.
+- Evidence and reproduction: [SR-M5 sharing](sr-m5-sharing.md).
 
 ### SR-M6 — independent recovery and expiry
 - Design and test an independent recovery/cleanup service with scoped ownership,

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from app.blueprint import MAX_BODY, BlueprintError, compile_blueprint, strict_json
 from app.engine import Engine, EngineError
+from app.revisions import export_revision, import_revision, fork_revision
 
 
 def main(argv=None):
@@ -14,6 +15,17 @@ def main(argv=None):
     create = sub.add_parser("create")
     create.add_argument("blueprint", type=Path)
     create.add_argument("--key", required=True)
+    export = sub.add_parser("export")
+    export.add_argument("workspace")
+    for name in ("import", "fork"):
+        sharing = sub.add_parser(name)
+        sharing.add_argument("revision", type=Path)
+        sharing.add_argument("--key", required=True)
+        if name == "fork":
+            sharing.add_argument("--name", required=True)
+    compare = sub.add_parser("compare")
+    compare.add_argument("before")
+    compare.add_argument("after")
     get = sub.add_parser("get")
     get.add_argument("workspace")
     events = sub.add_parser("events")
@@ -32,6 +44,16 @@ def main(argv=None):
         if a.command == "create":
             with a.blueprint.open("rb") as file:
                 result = engine.create(compile_blueprint(strict_json(file.read(MAX_BODY + 1))), a.key)
+        elif a.command == "export":
+            result = export_revision(compile_blueprint(engine.get(a.workspace)["blueprint"]))
+        elif a.command in ("import", "fork"):
+            with a.revision.open("rb") as file:
+                revision = import_revision(strict_json(file.read(MAX_BODY + 1)))
+            if a.command == "fork":
+                revision = fork_revision(revision, a.name)
+            result = engine.create(revision, a.key)
+        elif a.command == "compare":
+            result = engine.compare(a.before, a.after)
         elif a.command == "get":
             result = engine.get(a.workspace)
         elif a.command == "events":

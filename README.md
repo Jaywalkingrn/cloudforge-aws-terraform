@@ -7,7 +7,7 @@ creating, reproducing and troubleshooting temporary AWS environments. It is
 designed for developers, infrastructure engineers and students who need a
 working network of services, not just a single cloud-hosted development shell.
 
-> **Development status:** SR-M1 is the owner-reviewed and merged offline engine; SR-M2 is an unverified Terraform review candidate. A
+> **Development status:** SR-M1 and SR-M5 are owner-merged; SR-M2 is a Terraform and preflight candidate with native validation pending. A
 > strict blueprint compiler, durable SQLite jobs, FastAPI/CLI interface and
 > deterministic simulation are implemented and exercised locally. No actual
 > AWS infrastructure, Terraform worker, dashboard or independent expiry
@@ -198,6 +198,23 @@ simulated reachability checks, and an empty simulated inventory after end.
 See [the reproducible demo](doc/sr-m1-engine.md) for the exact API contracts
 and failure/recovery semantics.
 
+### Reproduce, share and compare
+
+Exported revisions are content-addressed blueprint intent, not a snapshot of
+AWS resources or permissions. Import creates a separate local workspace; fork
+starts a new named version-one blueprint. Compare includes topology and
+configuration differences and separately labels last-recorded simulated checks.
+
+```bash
+python -m app.cli --db .spawnready/demo.sqlite3 export WORKSPACE_ID > revision.json
+python -m app.cli --db .spawnready/demo.sqlite3 import revision.json --key replica-1
+python -m app.cli --db .spawnready/demo.sqlite3 fork revision.json --name service-fix --key fork-1
+python -m app.cli --db .spawnready/demo.sqlite3 compare WORKSPACE_ID NEW_WORKSPACE_ID
+```
+
+See [revision sharing and comparison](doc/sr-m5-sharing.md) for endpoints,
+security constraints, verification and a failing-versus-corrected demo.
+
 ### FastAPI server and tests
 
 The candidate wheel lock covers Python 3.12, Linux glibc x86-64 and Windows
@@ -260,11 +277,11 @@ cloud deployment or dashboard.
 | Milestone | Goal | Status |
 | --- | --- | --- |
 | SR-M0 | Redesign, specification, architecture and migration | Owner-merged |
-| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-reviewed and merged; fresh dependency/security verification pending |
-| SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Python preflight candidate; Terraform verification blocked |
+| SR-M1 | Validated blueprints, persistent lifecycle state, offline engine | Owner-merged; fresh dependency install/security review pending |
+| SR-M2 | Reviewed Terraform modules, policy/cost planning and offline tests | Python candidate; native Terraform verification blocked |
 | SR-M3 | Attended, approved AWS provisioning, checks and verified cleanup | Planned; credit and operation approvals required |
 | SR-M4 | Dashboard, versioned topology, workspace history | Planned |
-| SR-M5 | Blueprint sharing, forking and revision comparisons | Planned |
+| SR-M5 | Blueprint sharing, forking and revision comparisons | Offline implementation and tests complete |
 | SR-M6 | Recovery, independent expiration enforcement and reconciliation | Planned; prerequisite to unattended sessions |
 | SR-M7 | Reproducible demonstration, benchmarks, documentation and release | Planned |
 

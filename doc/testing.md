@@ -295,3 +295,14 @@ A single oversized shell argument while preparing the new baseline exceeded the 
 | infra/workspace/tests/offline.tftest.hcl | ac057bbf5310ea165184a2c3c169591ab1c2394d2df08db88d6b49a181fe9b75 |
 | infra/workspace/variables.tf | 9ab702088fd541250b4d7c6f527f4c82ddad9f203fa0d25c986f6b060cb28f5a |
 | infra/workspace/versions.tf | a419aa950a99831af87ce4e044c2390c3fa43bc341130e47a4ecf86c9664e7e5 |
+
+### SR-M2 / SR-M5 integration (2026-12-30)
+
+Reconciled the SR-M2 candidate with owner-merged SR-M5 at main commit
+ef9e839eb2e3d7298885fd4b9bb62d8fc05caf6e. Verified all 30 merged baseline
+blobs and 37 SR-M2 draft blobs before combining. Resolved the overlapping
+README and approval-register status edits without dropping either scope.
+Ran the full combined credential-free unittest suite: 60/60 methods, OK,
+exit 0, including all nine SR-M5 sharing checks and eight SR-M2 additions.
+No native Terraform or live AWS operations were executed. All earlier
+toolchain gates remain blocking.
